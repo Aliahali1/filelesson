@@ -1,7 +1,7 @@
 /* عامل الخدمة: يحفظ واجهة الموقع لتفتح دون اتصال، فتستعيد الطالبة جلستها بعد الانقطاع.
    لا يخزّن بيانات الطالبات (تبقى في التخزين المحلي حتى تأكيد الخادم)،
    ولا يخزّن طلبات الحفظ إلى Google. */
-const VERSION = "fl-v1.0.0";
+const VERSION = "fl-v1.0.1";
 const CORE = [
   "./", "index.html", "teacher.html", "simulator.html", "css/style.css", "css/teacher.css",
   "js/config.js", "js/content.js", "js/byte.js", "js/store.js", "js/labs.js", "js/challenge.js", "js/app.js", "js/teacher.js", "js/py-worker.js",
