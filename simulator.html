@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="vitals">
+  <title>المحاكِي العملي لدرس الملفات في بايثون | المهارات الرقمية</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Vitals base structure & 2. Saudi MOE educational palette adaptation */
+      --background: #ffffff;
+      --surface-container-low: #f4f7f8;
+      --surface-container: #e9eff2;
+      --surface-container-high: #dce5ea;
+      --code-surface: #f7f9fa;
+
+      /* Text */
+      --on-surface: #17252e;
+      --on-surface-variant: #465864;
+
+      /* Rules */
+      --outline: #7c909c;
+      --outline-variant: #d4dfe5;
+
+      /* Accents: Saudi Educational Green & Calm Blue */
+      --primary: #0b6b4e;
+      --primary-hover: #08553d;
+      --on-primary: #ffffff;
+      --primary-container: #e6f4ef;
+      --on-primary-container: #074734;
+
+      --secondary: #08513b;
+      --tertiary: #155e8a;
+      --tertiary-hover: #0f496c;
+      --tertiary-container: #e7f2f8;
+      --on-tertiary-container: #0d405e;
+
+      --error: #b3261e;
+      --error-container: #fceceb;
+      --on-error: #ffffff;
+
+      /* Data & Semantics */
+      --positive: #13734d;
+      --warning: #8a5000;
+      --warning-container: #fdf4e3;
+      --data-1: #0b6b4e;
+      --data-2: #155e8a;
+      --data-3: #8a5000;
+      --data-4: #5659a6;
+      --data-context: #b8c7ce;
+
+      /* Focus */
+      --focus: #155e8a;
+      --focus-ring: 0 0 0 3px color-mix(in srgb, var(--focus) 28%, transparent);
+
+      /* Fonts (Arabic RTL + Monospace for Python) */
+      --font-headline: 'Noto Sans Arabic', sans-serif;
+      --font-body: 'Noto Sans Arabic', sans-serif;
+      --font-label: 'Noto Sans Arabic', sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Noto Sans Arabic', monospace;
+
+      /* Type scale (Narrative guardrails adjusted cleanly for Arabic) */
+      --display-size: clamp(1.85rem, 1.35rem + 2.1vw, 2.85rem);
+      --headline-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.85rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.84rem);
+      --mono-size: 0.9rem;
+
+      /* Shape */
+      --rounded-sm: 0.375rem;
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --input-border: 1.5px solid var(--outline);
+      --dashed-border: 2px dashed var(--outline);
+      --dashed-active-border: 2px dashed var(--primary);
+      --card-lift: 0 1px 2px rgb(23 37 46 / 0.05), 0 6px 16px rgb(23 37 46 / 0.05);
+      --soft-tint-primary: color-mix(in srgb, var(--primary) 11%, var(--background));
+      --soft-tint-tertiary: color-mix(in srgb, var(--tertiary) 11%, var(--background));
+      --soft-tint-error: color-mix(in srgb, var(--error) 10%, var(--background));
+      --soft-tint-warning: color-mix(in srgb, var(--warning) 10%, var(--background));
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      background-color: var(--surface-container-low);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus states */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: 0;
+    }
+    p { margin: 0; }
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.65;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+    .muted-note {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .ltr-inline {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      background-color: var(--surface-container);
+      padding: 0 var(--space-xs);
+      border-radius: var(--rounded-sm);
+    }
+
+    /* Header & Overview Banner */
+    .hero-panel {
+      background-color: var(--background);
+      border: var(--card-border);
+      border-inline-start: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--card-lift);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .hero-kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .hero-title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .hero-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+    }
+
+    /* Chips & Status Indicators */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .chip[data-status="info"] {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .chip[data-status="alert"] {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+    .chip[data-status="warn"] {
+      background-color: var(--warning-container);
+      color: var(--warning);
+    }
+    .chip[data-status="neutral"] {
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    /* Progress Navigator Strip */
+    .progress-panel {
+      background-color: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .progress-bar-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--surface-container);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .station-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .station-jump-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: right;
+      font-weight: 600;
+      font-size: var(--label-size);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .station-jump-btn:hover {
+      background-color: var(--surface-container);
+      border-color: var(--tertiary);
+    }
+    .station-jump-btn[data-done="true"] {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    .btn-blue {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-blue:hover:not(:disabled) {
+      background-color: var(--tertiary-hover);
+    }
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--tertiary-container);
+    }
+    .btn-ghost {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container);
+    }
+    .btn-danger {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--on-surface);
+    }
+
+    /* Section / Lab Cards */
+    .lab-section {
+      background-color: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--card-lift);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .lab-header {
+      display: grid;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--card-border);
+    }
+    .lab-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .lab-title {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    /* Status Accent Cards (Vitals signature) */
+    .status-card {
+      background-color: var(--background);
+      border: var(--card-border);
+      border-inline-start: var(--status-bar-width) solid var(--tertiary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .status-card[data-status="ok"] { border-inline-start-color: var(--primary); }
+    .status-card[data-status="alert"] { border-inline-start-color: var(--error); background-color: var(--error-container); }
+    .status-card[data-status="warn"] { border-inline-start-color: var(--warning); background-color: var(--warning-container); }
+    .status-card[data-status="soft"] { background-color: var(--surface-container-low); }
+
+    /* Two-column asymmetric workspaces */
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .lab-split-equal {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    /* Kinesthetic Drag & Drop Zones */
+    .drag-bank {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .chip-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      min-height: 54px;
+      align-items: center;
+    }
+    .drag-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: 1.5px solid var(--tertiary);
+      border-radius: var(--rounded);
+      font-family: var(--font-mono);
+      font-size: var(--mono-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      cursor: grab;
+      user-select: none;
+      direction: ltr;
+      unicode-bidi: isolate;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .drag-item:hover {
+      background-color: var(--tertiary-container);
+    }
+    .drag-item.is-selected {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+    .drag-item.is-rtl-card {
+      direction: rtl;
+      font-family: var(--font-body);
+    }
+
+    .drop-zone {
+      background-color: var(--surface-container-low);
+      border: var(--dashed-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      min-height: 170px;
+      display: grid;
+      align-content: start;
+      gap: var(--space-md);
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .drop-zone.is-over {
+      background-color: var(--primary-container);
+      border: var(--dashed-active-border);
+    }
+    .drop-zone-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .drop-zone-title {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Code & Terminal Panels (always LTR) */
+    .code-box {
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+      font-size: var(--mono-size);
+      line-height: 1.7;
+      background-color: var(--code-surface);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .code-line {
+      display: block;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+    }
+    .code-line.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .console-box {
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+      font-size: var(--mono-size);
+      line-height: 1.65;
+      background-color: var(--on-surface);
+      color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 110px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .console-box[data-state="error"] {
+      background-color: var(--error-container);
+      color: var(--error);
+      border: 1.5px solid var(--error);
+    }
+
+    /* Form Controls with always-visible labels above */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .text-input {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: var(--input-border);
+      border-radius: var(--rounded);
+      width: 100%;
+    }
+    .text-input:focus-visible {
+      border-color: var(--primary);
+    }
+    .input-row-aligned {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .input-row-aligned .field-group {
+      flex: 1 1 220px;
+    }
+
+    /* File Content Cards */
+    .disk-file-view {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: var(--mono-size);
+      background-color: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .disk-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+      border-bottom: 1px solid var(--surface-container);
+    }
+    .disk-line.is-cursor {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 600;
+    }
+    .nl-badge {
+      display: inline-block;
+      background-color: var(--warning-container);
+      color: var(--warning);
+      padding: 0 var(--space-xs);
+      border-radius: var(--rounded-sm);
+      font-weight: 600;
+      font-size: 0.8em;
+    }
+
+    /* Mode Matrix Cards */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .mode-card-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      background-color: var(--surface-container-low);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      text-align: center;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .mode-card-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .mode-card-btn[aria-pressed="true"] .muted-note {
+      color: var(--on-primary);
+    }
+
+    /* Grades Pipeline Visualization */
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .metric-tile {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-inline-start: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .grade-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Highlighted word match in Riyadh.txt */
+    .word-hit {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      padding: 0 var(--space-xs);
+      border-radius: var(--rounded-sm);
+    }
+
+    /* Quiz Table / Rows */
+    .quiz-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .quiz-row {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Footer */
+    .site-footer {
+      background-color: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+    }
+
+    .icon-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 820px) {
+      .lab-split {
+        grid-template-columns: 1fr;
+      }
+      .grade-inputs-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .hero-panel, .lab-section {
+        padding: var(--space-md);
+      }
+      .grade-inputs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <main class="page-grid">
+
+      <!-- HEADER -->
+      <header class="hero-panel">
+        <div class="hero-meta-row">
+          <span class="hero-kicker">الصف الثالث المتوسط · مادة المهارات الرقمية · الدرس السادس: الملفات</span>
+          <span class="chip" data-status="info">
+            <span class="icon-inline" aria-hidden="true"><i data-lucide="award"></i></span>
+            إعداد المعلمة: عالية اليامي
+          </span>
+        </div>
+
+        <div>
+          <h1 class="hero-title">المحاكِي العملي للتعامل مع الملفات في بايثون</h1>
+          <p class="lede">
+            بيئة تجريبية تفاعلية مصمّمة للتعلم بالممارسة المباشرة والسحب والإفلات: اختبري الفرق بين الذاكرة المؤقتة والحفظ الدائم، طبّقي أوضاع الفتح والإغلاق، تتبّعي دوال القراءة، وأنجزي معمل الدرجات وفرز النتائج خطوة بخطوة.
+          </p>
+        </div>
+
+        <div class="hero-footer-bar">
+          <div class="btn-row">
+            <span class="chip" id="ram-status-chip">٦ محطات تطبيقية تفاعلية</span>
+            <span class="chip" data-status="info">تعلّم حركي بالسحب والنقر</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" onclick="exportProgressReport()">
+              <span class="icon-inline" aria-hidden="true"><i data-lucide="download"></i></span>
+              تصدير ملخص التعلم
+            </button>
+            <button type="button" class="btn btn-ghost" id="reset-all-btn" onclick="handleResetAll(this)">
+              <span class="icon-inline" aria-hidden="true"><i data-lucide="rotate-ccw"></i></span>
+              إعادة ضبط المختبر
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- PROGRESS TRACKER -->
+      <section class="progress-panel" aria-label="متابعة التقدم العملي">
+        <div class="progress-header">
+          <div>
+            <h2>خريطة الإنجاز العملي</h2>
+            <p class="muted-note" id="progress-summary-text">أنجزي التجارب الست لترسيخ مهارات التعامل مع الملفات النصية في بايثون.</p>
+          </div>
+          <span class="chip" id="progress-count-chip">0 من 6 محطات مكتملة</span>
+        </div>
+        <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progress-bar">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+        <nav class="station-nav-grid" aria-label="الانتقال إلى المحطات">
+          <button type="button" class="station-jump-btn" id="nav-station-1" onclick="jumpToStation('station-1')">
+            <span>١. الذاكرة والقرص</span>
+            <span class="muted-note" id="badge-station-1">قيد الانتظار</span>
+          </button>
+          <button type="button" class="station-jump-btn" id="nav-station-2" onclick="jumpToStation('station-2')">
+            <span>٢. المجلد الواحد</span>
+            <span class="muted-note" id="badge-station-2">قيد الانتظار</span>
+          </button>
+          <button type="button" class="station-jump-btn" id="nav-station-3" onclick="jumpToStation('station-3')">
+            <span>٣. أوضاع open و close</span>
+            <span class="muted-note" id="badge-station-3">قيد الانتظار</span>
+          </button>
+          <button type="button" class="station-jump-btn" id="nav-station-4" onclick="jumpToStation('station-4')">
+            <span>٤. دوال القراءة الثلاث</span>
+            <span class="muted-note" id="badge-station-4">قيد الانتظار</span>
+          </button>
+          <button type="button" class="station-jump-btn" id="nav-station-5" onclick="jumpToStation('station-5')">
+            <span>٥. معمل grades.txt</span>
+            <span class="muted-note" id="badge-station-5">قيد الانتظار</span>
+          </button>
+          <button type="button" class="station-jump-btn" id="nav-station-6" onclick="jumpToStation('station-6')">
+            <span>٦. فرز Success و Fails</span>
+            <span class="muted-note" id="badge-station-6">قيد الانتظار</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- STATION 1: RAM VS HARD DISK -->
+      <section class="lab-section" id="station-1">
+        <div class="lab-header">
+          <div class="lab-header-top">
+            <span class="chip" data-status="info">المحطة ١ · المفهوم التأسيسي</span>
+            <span class="chip" id="status-chip-1" data-status="neutral">لم تكتمل التجربة بعد</span>
+          </div>
+          <h2 class="lab-title">لماذا نحتاج الملفات النصية؟ مقارنة الذاكرة المؤقتة بالقرص الصلب</h2>
+          <p class="lede">
+            تُخزَّن المتغيرات وهياكل البيانات أثناء تشغيل البرنامج في ذاكرة الوصول العشوائي (<bdi dir="ltr">RAM</bdi>) وتُفقد فور إيقافه؛ أما الملف النصي على القرص الصلب فيحتفظ بالأحرف والأرقام والرموز لاستعادتها لاحقاً.
+          </p>
+        </div>
+
+        <div class="drag-bank">
+          <div class="drop-zone-head">
+            <strong>حزمة البيانات التجريبية (اسحبي القطعة إلى إحدى الحاويتين، أو انقري عليها لاختيارها ثم انقري على الحاوية):</strong>
+            <button type="button" class="btn btn-ghost" onclick="resetStation1()">إعادة توزيع القطع</button>
+          </div>
+          <div class="chip-tray" id="s1-bank" ondragover="allowDrop(event)" ondrop="dropToZone1(event, 'bank')" onclick="placeSelectedInZone1('bank')"></div>
+        </div>
+
+        <div class="lab-split-equal">
+          <div class="drop-zone" id="s1-ram-zone" ondragover="allowDrop(event)" ondragleave="clearDropHighlights()" ondrop="dropToZone1(event, 'ram')" onclick="placeSelectedInZone1('ram')">
+            <div class="drop-zone-head">
+              <span class="drop-zone-title">
+                <span class="icon-inline" aria-hidden="true"><i data-lucide="cpu"></i></span>
+                ذاكرة الوصول العشوائي (<bdi dir="ltr">RAM</bdi>)
+              </span>
+              <span class="chip" id="s1-power-chip">البرنامج قيد التشغيل</span>
+            </div>
+            <p class="muted-note">تستقبل المتغيرات أثناء التنفيذ فقط، وتُمحى محتوياتها فور إيقاف البرنامج.</p>
+            <div class="chip-tray" id="s1-ram-tray"></div>
+          </div>
+
+          <div class="drop-zone" id="s1-disk-zone" ondragover="allowDrop(event)" ondragleave="clearDropHighlights()" ondrop="dropToZone1(event, 'disk')" onclick="placeSelectedInZone1('disk')">
+            <div class="drop-zone-head">
+              <span class="drop-zone-title">
+                <span class="icon-inline" aria-hidden="true"><i data-lucide="hard-drive"></i></span>
+                ملف نصي على القرص الصلب (<bdi dir="ltr">data.txt</bdi>)
+              </span>
+              <span class="chip" data-status="info">تخزين دائم</span>
+            </div>
+            <p class="muted-note">يحفظ السلاسل النصية والأرقام والرموز بشكل دائم حتى بعد إغلاق البرنامج.</p>
+            <div class="chip-tray" id="s1-disk-tray"></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-danger" id="s1-power-btn" onclick="toggleProgramPower()">
+            <span class="icon-inline" aria-hidden="true"><i data-lucide="power-off"></i></span>
+            <span id="s1-power-btn-label">إيقاف البرنامج (اختبار فقدان الذاكرة)</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="s1-reload-btn" onclick="reloadDiskToRam()" disabled>
+            <span class="icon-inline" aria-hidden="true"><i data-lucide="refresh-cw"></i></span>
+            استعادة بيانات الملف إلى الذاكرة لمعالجتها
+          </button>
+        </div>
+
+        <div class="status-card" id="s1-feedback" data-status="soft">
+          <strong>الملاحظة العملية:</strong>
+          <p id="s1-feedback-text">اسحبي قطع البيانات إلى كلٍّ من الذاكرة المؤقتة والملف النصي، ثم اضغطي زر «إيقاف البرنامج» لملاحظة الأثر الفوري.</p>
+        </div>
+      </section>
+
+      <!-- STATION 2: SAME FOLDER RULE -->
+      <section class="lab-section" id="station-2">
+        <div class="lab-header">
+          <div class="lab-header-top">
+            <span class="chip" data-status="info">المحطة ٢ · التجهيز في بيئة PyCharm</span>
+            <span class="chip" id="status-chip-2" data-status="neutral">لم تكتمل التجربة بعد</span>
+          </div>
+          <h2 class="lab-title">شرط المجلد الواحد: أين يجب أن يُحفظ الملف النصي؟</h2>
+          <p class="lede">
+            عند فتح الملف بالاسم المباشر <bdi dir="ltr">open("file.txt", "r")</bdi> يجب أن يكون الملف النصي محفوظاً في نفس المجلد الذي يضم ملف برنامج بايثون (<bdi dir="ltr">.py</bdi>) لتجنب رسالة الخطأ.
+          </p>
+        </div>
+
+        <div class="lab-split-equal">
+          <div class="drop-zone" id="s2-project-zone" ondragover="allowDrop(event)" ondragleave="clearDropHighlights()" ondrop="dropFileLocation(event, 'project')" onclick="moveFileLocation('project')">
+            <div class="drop-zone-head">
+              <span class="drop-zone-title">
+                <span class="icon-inline" aria-hidden="true"><i data-lucide="folder-open"></i></span>
+                مجلد المشروع (<bdi dir="ltr">PyCharmProject/</bdi>)
+              </span>
+              <span class="chip" data-status="info">يحتوي البرنامج</span>
+            </div>
+            <div class="chip-tray">
+              <div class="drag-item" aria-label="ملف برنامج بايثون ثابت في مجلد المشروع">
+                <span class="icon-inline" aria-hidden="true"><i data-lucide="file-code"></i></span>
+                <span>program.py</span>
+              </div>
+              <div id="s2-slot-project"></div>
+            </div>
+          </div>
+
+          <div class="drop-zone" id="s2-other-zone" ondragover="allowDrop(event)" ondragleave="clearDropHighlights()" ondrop="dropFileLocation(event, 'downloads')" onclick="moveFileLocation('downloads')">
+            <div class="drop-zone-head">
+              <span class="drop-zone-title">
+                <span class="icon-inline" aria-hidden="true"><i data-lucide="folder"></i></span>
+                مجلد مختلف (<bdi dir="ltr">Downloads/</bdi>)
+              </span>
+              <span class="chip" data-status="neutral">خارج مسار البرنامج</span>
+            </div>
+            <div class="chip-tray">
+              <div id="s2-slot-downloads"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-split">
+          <div class="status-card" data-status="soft">
+            <strong>المقطع البرمجي المراد اختباره:</strong>
+            <div class="code-box">f = open("file.txt", "r")
+print(f.read())
+f.close()</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="runFolderCheck()">
+                <span class="icon-inline" aria-hidden="true"><i data-lucide="play"></i></span>
+                تشغيل البرنامج الآن
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="toggleFileLocation()">
+                تبديل موقع <bdi dir="ltr">file.txt</bdi>
+              </button>
+            </div>
+          </div>
+
+          <div class="status-card" id="s2-result-card" data-status="soft">
+            <strong>مخرجات شاشة التنفيذ (<bdi dir="ltr">Console</bdi>):</strong>
+            <div class="console-box" id="s2-console">بانتظار التشغيل… جرّبي التشغيل قبل نقل الملف وبعد نقله إلى مجلد المشروع.</div>
+            <p class="muted-note" id="s2-hint">اسحبي بطاقة <bdi dir="ltr">file.txt</bdi> أو انقري على مجلد <bdi dir="ltr">PyCharmProject/</bdi> لنقلها.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATION 3: OPEN MODES & CLOSE -->
+      <section class="lab-section" id="station-3">
+        <div class="lab-header">
+          <div class="lab-header-top">
+            <span class="chip" data-status="info">المحطة ٣ · الفتح والأوضاع والإغلاق</span>
+            <span class="chip" id="status-chip-3" data-status="neutral">لم تكتمل التجربة بعد</span>
+          </div>
+          <h2 class="lab-title">تجربة دالة <bdi dir="ltr">open()</bdi> بأوضاعها الأربعة وضرورة <bdi dir="ltr">close()</bdi></h2>
+          <p class="lede">
+            تأخذ دالة الفتح وسيطين: مسار الملف وحرف الوضع (<bdi dir="ltr">"r"</bdi> أو <bdi dir="ltr">"w"</bdi> أو <bdi dir="ltr">"a"</bdi> أو <bdi dir="ltr">"r+"</bdi>). وعند الانتهاء، تتأكد دالة <bdi dir="ltr">close()</bdi> من إتمام القراءة والكتابة وحفظ التغييرات على القرص.
+          </p>
+        </div>
+
+        <div class="lab-split">
+          <div class="status-card" data-status="soft">
+            <div class="drop-zone-head">
+              <strong>١. تهيئة الوضع وبيانات الإدخال</strong>
+              <button type="button" class="btn btn-ghost" onclick="toggleS3FileExists()" id="s3-exists-btn">
+                حالة الملف: موجود
+              </button>
+            </div>
+
+            <p class="muted-note">اسحبي شارة الوضع إلى الدالة أو اختاريها مباشرة:</p>
+            <div class="mode-grid" id="s3-mode-grid">
+              <button type="button" class="mode-card-btn" draggable="true" ondragstart="dragMode(event, 'r')" onclick="selectMode('r')" aria-pressed="true" id="mode-btn-r">
+                <strong class="ltr-inline">"r"</strong>
+                <span class="muted-note">قراءة فقط (افتراضي)</span>
+              </button>
+              <button type="button" class="mode-card-btn" draggable="true" ondragstart="dragMode(event, 'w')" onclick="selectMode('w')" aria-pressed="false" id="mode-btn-w">
+                <strong class="ltr-inline">"w"</strong>
+                <span class="muted-note">كتابة واستبدال الكل</span>
+              </button>
+              <button type="button" class="mode-card-btn" draggable="true" ondragstart="dragMode(event, 'a')" onclick="selectMode('a')" aria-pressed="false" id="mode-btn-a">
+                <strong class="ltr-inline">"a"</strong>
+                <span class="muted-note">إلحاق بنهاية الملف</span>
+              </button>
+              <button type="button" class="mode-card-btn" draggable="true" ondragstart="dragMode(event, 'r+')" onclick="selectMode('r+')" aria-pressed="false" id="mode-btn-rp">
+                <strong class="ltr-inline">"r+"</strong>
+                <span class="muted-note">قراءة وكتابة (لا يُنشئ ملفاً)</span>
+              </button>
+            </div>
+
+            <div class="drop-zone" id="s3-mode-drop" ondragover="allowDrop(event)" ondragleave="clearDropHighlights()" ondrop="dropMode(event)" style="min-height: 82px;">
+              <div class="drop-zone-head">
+                <strong>التركيب البرمجي النشط:</strong>
+                <span class="chip" id="s3-mode-chip">الوضع: "r"</span>
+              </div>
+              <div class="code-box" id="s3-code-preview">f = open("file.txt", "r")</div>
+            </div>
+
+            <div class="field-group">
+              <label for="s3-write-input" class="field-label">النص المراد كتابته أو إلحاقه عبر <bdi dir="ltr">f.write(...)</bdi>:</label>
+              <input type="text" id="s3-write-input" class="text-input" dir="ltr" value="\nThis is the new text." oninput="renderStation3()">
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="s3-open-btn" onclick="s3OpenFile()">١. تنفيذ open()</button>
+              <button type="button" class="btn btn-blue" id="s3-action-btn" onclick="s3RunOperation()" disabled>٢. قراءة / كتابة</button>
+              <button type="button" class="btn btn-secondary" id="s3-close-btn" onclick="s3CloseFile()" disabled>٣. إغلاق وحفظ close()</button>
+              <button type="button" class="btn btn-ghost" onclick="resetS3Sample()">استعادة نص الكتاب</button>
+            </div>
+          </div>
+
+          <div class="grid" style="display: grid; gap: var(--space-md);">
+            <div class="status-card" id="s3-buffer-card" data-status="soft">
+              <div class="drop-zone-head">
+                <strong>الذاكرة المؤقتة لنظام التشغيل (<bdi dir="ltr">OS Buffer</bdi>)</strong>
+                <span class="chip" id="s3-open-state-chip" data-status="neutral">الملف مغلق</span>
+              </div>
+              <div class="console-box" id="s3-buffer-console">لم يتم فتح الملف بعد. اختاري الوضع ثم اضغطي «تنفيذ open()».</div>
+            </div>
+
+            <div class="status-card" id="s3-disk-card" data-status="ok">
+              <div class="drop-zone-head">
+                <strong>المحتوى الفعلي المحفوظ في <bdi dir="ltr">file.txt</bdi> على القرص</strong>
+                <span class="chip" id="s3-disk-badge">موجود</span>
+              </div>
+              <div class="disk-file-view" id="s3-disk-view"></div>
+              <p class="muted-note" id="s3-explain-note">جرّبي الوضع "w" لملاحظة حذف النص السابق، والوضع "a" للإلحاق دون حذف، والوضع "r+" عندما يكون الملف غير موجود.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATION 4: READ, READLINE, READLINES & RIYADH.TXT -->
+      <section class="lab-section" id="station-4">
+        <div class="lab-header">
+          <div class="lab-header-top">
+            <span class="chip" data-status="info">المحطة ٤ · دوال القراءة الثلاث ومعالجة الأسطر</span>
+            <span class="chip" id="status-chip-4" data-status="neutral">لم تكتمل التجربة بعد</span>
+          </div>
+          <h2 class="lab-title">تجربة <bdi dir="ltr">read()</bdi> و <bdi dir="ltr">readline()</bdi> و <bdi dir="ltr">readlines()</bdi> وإزالة <bdi dir="ltr">\n</bdi></h2>
+          <p class="lede">
+            تقرأ <bdi dir="ltr">read()</bdi> الملف كاملاً، وتقرأ <bdi dir="ltr">readline()</bdi> سطراً واحداً في كل مرة مع تحرك المؤشر، بينما تُرجع <bdi dir="ltr">readlines()</bdi> قائمة بجميع الأسطر تحتاج غالباً لتنظيف رمز السطر الجديد باستخدام <bdi dir="ltr">.replace("\n", "")</bdi>.
+          </p>
+        </div>
+
+        <div class="lab-split">
+          <div class="status-card" data-status="soft">
+            <div class="drop-zone-head">
+              <strong>محتوى ملف <bdi dir="ltr">cities.txt</bdi> مع إظهار رمز السطر الجديد</strong>
+              <span class="chip" data-status="info" id="s4-cursor-chip">المؤشر: السطر ١</span>
+            </div>
+            <div class="disk-file-view" id="s4-cities-view"></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="runS4Read()">تشغيل read()</button>
+              <button type="button" class="btn btn-blue" onclick="stepS4Readline()">خطوة readline()</button>
+              <button type="button" class="btn btn-secondary" onclick="runS4Readlines()">تشغيل readlines()</button>
+              <button type="button" class="btn btn-ghost" onclick="resetS4Cursor()">إعادة المؤشر للبداية</button>
+            </div>
+
+            <div class="drop-zone" id="s4-clean-zone" ondragover="allowDrop(event)" ondragleave="clearDropHighlights()" ondrop="dropCleanNewline(event)" style="min-height: 96px;">
+              <div class="drop-zone-head">
+                <strong>أداة تنظيف القائمة من <bdi dir="ltr">\n</bdi>:</strong>
+                <span class="chip" id="s4-clean-chip" data-status="warn">الرمز \n موجود</span>
+              </div>
+              <div class="btn-row">
+                <div class="drag-item" draggable="true" ondragstart="dragCleanTool(event)" onclick="applyCleanNewline()">
+                  <span class="icon-inline" aria-hidden="true"><i data-lucide="eraser"></i></span>
+                  <span>c = city.replace("\n", "")</span>
+                </div>
+                <span class="muted-note">اسحبي هذه البطاقة إلى هنا أو انقري عليها لتنظيف القائمة.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-card" data-status="soft">
+            <strong>مخرجات بايثون المباشرة:</strong>
+            <div class="code-box" id="s4-code-view">f = open("cities.txt", "r")
+print(f.read())
+f.close()</div>
+            <div class="console-box" id="s4-console">اختاري إحدى دوال القراءة الثلاث لمشاهدة شكل المخرجات وحركة مؤشر القراءة.</div>
+          </div>
+        </div>
+
+        <!-- Riyadh.txt word counter -->
+        <div class="status-card" data-status="soft">
+          <div class="drop-zone-head">
+            <strong>تطبيق عملي من الكتاب: إحصاء تكرار كلمة في <bdi dir="ltr">Riyadh.txt</bdi> باستخدام <bdi dir="ltr">readlines()</bdi></strong>
+            <span class="chip" id="s4-riyadh-count-chip" data-status="info">عدد التكرارات: 2</span>
+          </div>
+          <div class="lab-split">
+            <div class="disk-file-view" id="s4-riyadh-text" style="line-height: 1.75;"></div>
+            <div style="display: grid; gap: var(--space-sm);">
+              <div class="input-row-aligned">
+                <div class="field-group">
+                  <label for="s4-word-input" class="field-label">الكلمة المطلوب عدّها (<bdi dir="ltr">word = input("Type a word: ")</bdi>):</label>
+                  <input type="text" id="s4-word-input" class="text-input" dir="ltr" value="Riyadh" oninput="updateRiyadhWordCount()">
+                </div>
+                <button type="button" class="btn btn-primary" onclick="updateRiyadhWordCount()">بحث وعدّ</button>
+              </div>
+              <div class="console-box" id="s4-riyadh-console"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATION 5: GRADES.TXT LAB -->
+      <section class="lab-section" id="station-5">
+        <div class="lab-header">
+          <div class="lab-header-top">
+            <span class="chip" data-status="info">المحطة ٥ · معمل الدرجات والتحويل العددي</span>
+            <span class="chip" id="status-chip-5" data-status="neutral">لم تكتمل التجربة بعد</span>
+          </div>
+          <h2 class="lab-title">معمل <bdi dir="ltr">grades.txt</bdi>: تحويل الأنواع (<bdi dir="ltr">int()</bdi> و <bdi dir="ltr">str()</bdi>) والإلحاق بالوضع <bdi dir="ltr">"a"</bdi></h2>
+          <p class="lede">
+            عند قراءة الدرجات من الملف النصي تصل بصيغة نصوص؛ لذا نمرّر كل سطر عبر <bdi dir="ltr">int(grade)</bdi> لجمعه وحساب المتوسط، ثم نحوّل الناتج عبر <bdi dir="ltr">str()</bdi> لنلحقه في نهاية الملف بالوضع <bdi dir="ltr">"a"</bdi>.
+          </p>
+        </div>
+
+        <div class="status-card" data-status="soft">
+          <div class="drop-zone-head">
+            <strong>درجات الطالب في <bdi dir="ltr">grades.txt</bdi> (يمكنك تعديلها أو تجربة قيم الكتاب الافتراضية):</strong>
+            <button type="button" class="btn btn-ghost" onclick="resetGradesDefaults()">استعادة درجات الكتاب (85, 90, 93, 87, 98)</button>
+          </div>
+          <div class="grade-inputs-grid">
+            <div class="field-group">
+              <label for="grade-0" class="field-label">الدرجة ١</label>
+              <input type="number" id="grade-0" class="text-input" min="0" max="100" value="85" oninput="onGradesChanged()">
+            </div>
+            <div class="field-group">
+              <label for="grade-1" class="field-label">الدرجة ٢</label>
+              <input type="number" id="grade-1" class="text-input" min="0" max="100" value="90" oninput="onGradesChanged()">
+            </div>
+            <div class="field-group">
+              <label for="grade-2" class="field-label">الدرجة ٣</label>
+              <input type="number" id="grade-2" class="text-input" min="0" max="100" value="93" oninput="onGradesChanged()">
+            </div>
+            <div class="field-group">
+              <label for="grade-3" class="field-label">الدرجة ٤</label>
+              <input type="number" id="grade-3" class="text-input" min="0" max="100" value="87" oninput="onGradesChanged()">
+            </div>
+            <div class="field-group">
+              <label for="grade-4" class="field-label">الدرجة ٥</label>
+              <input type="number" id="grade-4" class="text-input" min="0" max="100" value="98" oninput="onGradesChanged()">
+            </div>
+          </div>
+        </div>
+
+        <div class="pipeline-strip">
+          <div class="metric-tile">
+            <span class="muted-note">السطر المقروء (<bdi dir="ltr">str</bdi>)</span>
+            <span class="metric-value" id="s5-raw-val">"—"</span>
+          </div>
+          <div class="metric-tile">
+            <span class="muted-note">بعد بوابة <bdi dir="ltr">int(grade)</bdi></span>
+            <span class="metric-value" id="s5-int-val">0</span>
+          </div>
+          <div class="metric-tile">
+            <span class="muted-note">المجموع التراكمي (<bdi dir="ltr">sumGrades</bdi>)</span>
+            <span class="metric-value" id="s5-sum-val">0</span>
+          </div>
+          <div class="metric-tile">
+            <span class="muted-note">المتوسط الحسابي (<bdi dir="ltr">average</bdi>)</span>
+            <span class="metric-value" id="s5-avg-val">0</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="s5-step-btn" onclick="stepGradeLoop()">
+            <span class="icon-inline" aria-hidden="true"><i data-lucide="step-forward"></i></span>
+            قراءة الدرجة التالية وتحويلها بـ int()
+          </button>
+          <button type="button" class="btn btn-blue" id="s5-append-btn" onclick="appendGradesSummary()" disabled>
+            <span class="icon-inline" aria-hidden="true"><i data-lucide="file-plus"></i></span>
+            تحويل بـ str() وإلحاق النتيجة بالوضع "a"
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="resetGradesLoop()">إعادة التشغيل من البداية</button>
+        </div>
+
+        <div class="lab-split">
+          <div class="status-card" data-status="soft">
+            <strong>محتوى ملف <bdi dir="ltr">grades.txt</bdi> الحالي:</strong>
+            <div class="disk-file-view" id="s5-file-preview"></div>
+          </div>
+          <div class="status-card" data-status="soft">
+            <strong>تتبع الحلقة البرمجية:</strong>
+            <div class="code-box" id="s5-code-trace"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATION 6: SUCCESS.TXT / FAILS.TXT CHALLENGE & QUIZ -->
+      <section class="lab-section" id="station-6">
+        <div class="lab-header">
+          <div class="lab-header-top">
+            <span class="chip" data-status="info">المحطة ٦ · التحدي الختامي والتقويم</span>
+            <span class="chip" id="status-chip-6" data-status="neutral">لم يكتمل التحدي بعد</span>
+          </div>
+          <h2 class="lab-title">تحدي فرز الطالبات (<bdi dir="ltr">Success.txt</bdi> و <bdi dir="ltr">Fails.txt</bdi>) + تحقق التدريب</h2>
+          <p class="lede">
+            وفق تدريب (٥) في الكتاب: تُعد الطالبة ناجحة إذا كانت درجتها تعادل أو تفوق 50 (<bdi dir="ltr">&gt;= 50</bdi>). اقرئي السجلات من <bdi dir="ltr">Names.txt</bdi> و <bdi dir="ltr">Degrees.txt</bdi> ثم اسحبي كل بطاقة إلى الملف الصحيح أو شغّلي الفرز الآلي.
+          </p>
+        </div>
+
+        <div class="drag-bank">
+          <div class="drop-zone-head">
+            <strong>سجلات الطالبات المقروءة من <bdi dir="ltr">Names.txt</bdi> و <bdi dir="ltr">Degrees.txt</bdi>:</strong>
+            <div class="btn-row">
+              <button type="button" class="btn btn-blue" onclick="autoSortStudents()">تشغيل الفرز الآلي ببايثون</button>
+              <button type="button" class="btn btn-ghost" onclick="resetStation6()">إعادة التحدي</button>
+            </div>
+          </div>
+          <div class="chip-tray" id="s6-bank"></div>
+        </div>
+
+        <div class="lab-split-equal">
+          <div class="drop-zone" id="s6-success-zone" ondragover="allowDrop(event)" ondragleave="clearDropHighlights()" ondrop="dropStudent(event, 'success')" onclick="placeSelectedStudent('success')">
+            <div class="drop-zone-head">
+              <span class="drop-zone-title">
+                <span class="icon-inline" aria-hidden="true"><i data-lucide="check-circle"></i></span>
+                ملف الناجحات (<bdi dir="ltr">Success.txt</bdi>)
+              </span>
+              <span class="chip">الدرجة <bdi dir="ltr">&gt;= 50</bdi></span>
+            </div>
+            <div class="chip-tray" id="s6-success-tray"></div>
+          </div>
+
+          <div class="drop-zone" id="s6-fails-zone" ondragover="allowDrop(event)" ondragleave="clearDropHighlights()" ondrop="dropStudent(event, 'fails')" onclick="placeSelectedStudent('fails')">
+            <div class="drop-zone-head">
+              <span class="drop-zone-title">
+                <span class="icon-inline" aria-hidden="true"><i data-lucide="alert-circle"></i></span>
+                ملف الراسبات (<bdi dir="ltr">Fails.txt</bdi>)
+              </span>
+              <span class="chip" data-status="alert">الدرجة <bdi dir="ltr">&lt; 50</bdi></span>
+            </div>
+            <div class="chip-tray" id="s6-fails-tray"></div>
+          </div>
+        </div>
+
+        <div class="status-card" id="s6-feedback" data-status="soft">
+          <strong>نتيجة الفرز:</strong>
+          <p id="s6-feedback-text">اسحبي بطاقات الطالبات الست إلى الملف المناسب (انتبهي للدرجة 50 تماماً!).</p>
+          <details>
+            <summary style="cursor: pointer; font-weight: 700;">عرض المقطع البرمجي المقابل بلغة بايثون (تدريب ٥)</summary>
+            <div class="code-box" style="margin-top: var(--space-sm);">names = open("Names.txt", "r").readlines()
+degrees = open("Degrees.txt", "r").readlines()
+suc = open("Success.txt", "w")
+fail = open("Fails.txt", "w")
+
+for i in range(len(names)):
+    name = names[i].replace("\n", "")
+    deg = int(degrees[i].replace("\n", ""))
+    if deg >= 50:
+        suc.write(name + ": " + str(deg) + "\n")
+    else:
+        fail.write(name + ": " + str(deg) + "\n")
+
+suc.close()
+fail.close()</div>
+          </details>
+        </div>
+
+        <!-- Textbook Exercise 1 -->
+        <div class="status-card" data-status="soft">
+          <div class="drop-zone-head">
+            <strong>تحقق سريع: تدريب (١) من الكتاب المدرسي — حدّدي الجملة الصحيحة والجملة الخطأ</strong>
+            <span class="chip" id="quiz-score-chip" data-status="info">النتيجة: 0 / 5</span>
+          </div>
+          <div class="quiz-list" id="quiz-container"></div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="site-footer">
+        <div>
+          <strong>المصدر العلمي:</strong> كتاب المهارات الرقمية — الصف الثالث المتوسط (الدرس السادس: الملفات).
+        </div>
+        <div>
+          توثيق وإعداد: <strong>المعلمة عالية اليامي</strong>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const INITIAL_CITY_LINES = [
+      `Riyadh`,
+      `Jeddah`,
+      `Abha`,
+      `Dammam`
+    ];
+
+    const RIYADH_PARAGRAPH_LINES = [
+      `In the ever-growing and flourishing city of Riyadh, you will`,
+      `discover the birthplace of the Kingdom of Saudi Arabia, along`,
+      `with its historical treasures hidden in the old palaces that`,
+      `witnessed the founding of the kingdom. It is a destination for`,
+      `tourists from all over the globe who wish to discover a world of`,
+      `shopping, entertainment and business. Everyone is happy in the`,
+      `city of Riyadh where the biggest cultural events are always celebrated.`
+    ];
+
+    const QUIZ_ITEMS = [
+      {
+        id: 0,
+        text: `١. عندما تقرأ من ملف txt. فإنك تضيف أسطراً جديدة.`,
+        answer: false,
+        explain: `خطأ: القراءة تنقل البيانات من الملف إلى ذاكرة البرنامج فقط ولا تضيف أسطراً.`
+      },
+      {
+        id: 1,
+        text: `٢. عند استخدام عملية الإلحاق تتم إضافة البيانات إلى بداية الملف.`,
+        answer: false,
+        explain: `خطأ: وضع الإلحاق ("a") يضيف البيانات إلى نهاية الملف وليس بدايته.`
+      },
+      {
+        id: 2,
+        text: `٣. عملية الكتابة (write) تستبدل النص الموجود داخل الملف.`,
+        answer: true,
+        explain: `صحيحة: الوضع ("w") يحذف المحتوى السابق ويكتب النص الجديد مكانه.`
+      },
+      {
+        id: 3,
+        text: `٤. يمكنك فتح الملف النصي بالاسم المباشر فقط إذا كان بنفس مجلد برنامج بايثون.`,
+        answer: true,
+        explain: `صحيحة: عند تمرير اسم الملف دون مسار كامل يجب وجوده في نفس مجلد ملف .py.`
+      },
+      {
+        id: 4,
+        text: `٥. لإلحاق نص جديد في الملف فإننا نضيف الحرف "a".`,
+        answer: true,
+        explain: `صحيحة: الحرف "a" اختصار كلمة append ويُستخدم للإلحاق.`
+      }
+    ];
+
+    const DEFAULT_STUDENTS = [
+      { id: `st-1`, name: `نورة`, degree: 92, zone: `bank` },
+      { id: `st-2`, name: `ريم`, degree: 45, zone: `bank` },
+      { id: `st-3`, name: `سارة`, degree: 78, zone: `bank` },
+      { id: `st-4`, name: `لمى`, degree: 38, zone: `bank` },
+      { id: `st-5`, name: `هند`, degree: 50, zone: `bank` },
+      { id: `st-6`, name: `جود`, degree: 84, zone: `bank` }
+    ];
+
+    function createDefaultState() {
+      return {
+        completed: { s1: false, s2: false, s3: false, s4: false, s5: false, s6: false },
+        s1: {
+          powerOn: true,
+          testedPowerOff: false,
+          items: [
+            { id: `d-1`, label: `student = "سارة"`, zone: `bank` },
+            { id: `d-2`, label: `grade = 95`, zone: `bank` },
+            { id: `d-3`, label: `city = "Riyadh"`, zone: `bank` },
+            { id: `d-4`, label: `code = "#2026"`, zone: `bank` }
+          ]
+        },
+        s2: {
+          fileLocation: `downloads`,
+          testedMissing: false,
+          testedFound: false
+        },
+        s3: {
+          mode: `r`,
+          fileExists: true,
+          isOpen: false,
+          hasPendingBuffer: false,
+          diskContent: `Welcome to Python! Programming is great! Let's start programming...`,
+          bufferContent: ``,
+          modesTried: []
+        },
+        s4: {
+          cursor: 0,
+          lastMethod: `none`,
+          cleanedNewline: false,
+          methodsTried: [],
+          searchWord: `Riyadh`
+        },
+        s5: {
+          grades: [85, 90, 93, 87, 98],
+          stepIndex: 0,
+          sum: 0,
+          appended: false
+        },
+        s6: {
+          students: DEFAULT_STUDENTS.map(function (s) { return Object.assign({}, s); }),
+          quizAnswers: {}
+        }
+      };
+    }
+
+    let appState = createDefaultState();
+    let selectedS1Id = null;
+    let selectedStudentId = null;
+
+    async function saveAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          /* Ignore transient storage failure */
+        }
+      }
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function jumpToStation(id) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function updateProgressUI() {
+      const keys = [`s1`, `s2`, `s3`, `s4`, `s5`, `s6`];
+      let doneCount = 0;
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        const isDone = Boolean(appState.completed[key]);
+        if (isDone) doneCount++;
+        const idx = i + 1;
+        const navBtn = document.getElementById(`nav-station-` + idx);
+        const badge = document.getElementById(`badge-station-` + idx);
+        const chip = document.getElementById(`status-chip-` + idx);
+        if (navBtn) navBtn.setAttribute(`data-done`, isDone ? `true` : `false`);
+        if (badge) badge.textContent = isDone ? `مكتملة` : `قيد التجربة`;
+        if (chip) {
+          chip.textContent = isDone ? `اكتملت التجربة` : `قيد التطبيق`;
+          chip.setAttribute(`data-status`, isDone ? `ok` : `neutral`);
+        }
+      }
+      const chipEl = document.getElementById(`progress-count-chip`);
+      if (chipEl) chipEl.textContent = doneCount + ` من 6 محطات مكتملة`;
+      const fillEl = document.getElementById(`progress-bar-fill`);
+      if (fillEl) fillEl.style.width = Math.round((doneCount / 6) * 100) + `%`;
+      const barEl = document.getElementById(`progress-bar`);
+      if (barEl) barEl.setAttribute(`aria-valuenow`, String(doneCount));
+    }
+
+    function allowDrop(ev) {
+      ev.preventDefault();
+      const zone = ev.currentTarget;
+      if (zone && zone.classList) zone.classList.add(`is-over`);
+    }
+
+    function clearDropHighlights() {
+      const zones = document.querySelectorAll(`.drop-zone.is-over`);
+      for (let i = 0; i < zones.length; i++) {
+        zones[i].classList.remove(`is-over`);
+      }
+    }
+
+    /* ================= STATION 1: RAM VS DISK ================= */
+    function renderStation1() {
+      const bankTray = document.getElementById(`s1-bank`);
+      const ramTray = document.getElementById(`s1-ram-tray`);
+      const diskTray = document.getElementById(`s1-disk-tray`);
+      const powerChip = document.getElementById(`s1-power-chip`);
+      const powerBtn = document.getElementById(`s1-power-btn`);
+      const reloadBtn = document.getElementById(`s1-reload-btn`);
+      if (!bankTray || !ramTray || !diskTray) return;
+
+      bankTray.innerHTML = ``;
+      ramTray.innerHTML = ``;
+      diskTray.innerHTML = ``;
+
+      let diskCount = 0;
+      let ramCount = 0;
+
+      for (let i = 0; i < appState.s1.items.length; i++) {
+        const item = appState.s1.items[i];
+        if (item.zone === `disk`) diskCount++;
+        if (item.zone === `ram`) ramCount++;
+
+        const el = document.createElement(`button`);
+        el.type = `button`;
+        el.className = `drag-item` + (selectedS1Id === item.id ? ` is-selected` : ``);
+        el.draggable = true;
+        el.textContent = item.label;
+        el.setAttribute(`data-item-id`, item.id);
+        el.ondragstart = function (ev) {
+          ev.dataTransfer.setData(`text/plain`, item.id);
+          selectedS1Id = item.id;
+        };
+        el.onclick = function (ev) {
+          ev.stopPropagation();
+          selectedS1Id = selectedS1Id === item.id ? null : item.id;
+          renderStation1();
+        };
+
+        if (item.zone === `bank`) bankTray.appendChild(el);
+        else if (item.zone === `ram`) ramTray.appendChild(el);
+        else if (item.zone === `disk`) diskTray.appendChild(el);
+      }
+
+      if (powerChip) {
+        powerChip.textContent = appState.s1.powerOn ? `البرنامج قيد التشغيل` : `تم إيقاف البرنامج`;
+        powerChip.setAttribute(`data-status`, appState.s1.powerOn ? `ok` : `alert`);
+      }
+      const powerBtnLabel = document.getElementById(`s1-power-btn-label`);
+      if (powerBtnLabel) {
+        powerBtnLabel.textContent = appState.s1.powerOn
+          ? `إيقاف البرنامج (اختبار فقدان الذاكرة)`
+          : `إعادة تشغيل البرنامج`;
+      }
+      if (reloadBtn) {
+        reloadBtn.disabled = !appState.s1.powerOn || diskCount === 0;
+      }
+
+      const ramChip = document.getElementById(`ram-status-chip`);
+      if (ramChip) {
+        ramChip.textContent = appState.s1.powerOn
+          ? `RAM: ` + ramCount + ` · الملف: ` + diskCount
+          : `البرنامج متوقف · الملف محفوظ (` + diskCount + `)`;
+      }
+    }
+
+    function moveS1Item(itemId, targetZone) {
+      if (!appState.s1.powerOn && targetZone === `ram`) {
+        const fb = document.getElementById(`s1-feedback-text`);
+        if (fb) fb.textContent = `لا يمكن التخزين في RAM أثناء توقف البرنامج؛ أعيدي تشغيل البرنامج أولاً.`;
+        return;
+      }
+      for (let i = 0; i < appState.s1.items.length; i++) {
+        if (appState.s1.items[i].id === itemId) {
+          appState.s1.items[i].zone = targetZone;
+          break;
+        }
+      }
+      selectedS1Id = null;
+      renderStation1();
+      saveAppState();
+    }
+
+    function dropToZone1(ev, targetZone) {
+      ev.preventDefault();
+      clearDropHighlights();
+      const id = ev.dataTransfer.getData(`text/plain`) || selectedS1Id;
+      if (id) moveS1Item(id, targetZone);
+    }
+
+    function placeSelectedInZone1(targetZone) {
+      if (selectedS1Id) moveS1Item(selectedS1Id, targetZone);
+    }
+
+    function toggleProgramPower() {
+      const fbCard = document.getElementById(`s1-feedback`);
+      const fbText = document.getElementById(`s1-feedback-text`);
+      if (appState.s1.powerOn) {
+        appState.s1.powerOn = false;
+        appState.s1.testedPowerOff = true;
+        let lostCount = 0;
+        let keptCount = 0;
+        for (let i = 0; i < appState.s1.items.length; i++) {
+          if (appState.s1.items[i].zone === `ram`) {
+            appState.s1.items[i].zone = `bank`;
+            lostCount++;
+          } else if (appState.s1.items[i].zone === `disk`) {
+            keptCount++;
+          }
+        }
+        if (keptCount > 0) {
+          appState.completed.s1 = true;
+        }
+        if (fbCard) fbCard.setAttribute(`data-status`, lostCount > 0 ? `alert` : `warn`);
+        if (fbText) {
+          fbText.textContent = `توقف البرنامج: تم مسح (` + lostCount + `) متغيرات من RAM نهائياً، بينما بقيت (` + keptCount + `) عناصر محفوظة بأمان داخل الملف النصي على القرص الصلب!`;
+        }
+      } else {
+        appState.s1.powerOn = true;
+        if (fbCard) fbCard.setAttribute(`data-status`, `ok`);
+        if (fbText) fbText.textContent = `تمت إعادة تشغيل البرنامج! يمكنك الآن استعادة بيانات الملف النصي إلى الذاكرة لمعالجتها.`;
+      }
+      renderStation1();
+      updateProgressUI();
+      saveAppState();
+    }
+
+    function reloadDiskToRam() {
+      let restored = 0;
+      for (let i = 0; i < appState.s1.items.length; i++) {
+        if (appState.s1.items[i].zone === `disk`) restored++;
+      }
+      appState.completed.s1 = true;
+      const fbCard = document.getElementById(`s1-feedback`);
+      const fbText = document.getElementById(`s1-feedback-text`);
+      if (fbCard) fbCard.setAttribute(`data-status`, `ok`);
+      if (fbText) {
+        fbText.textContent = `نجاح! تم استرجاع (` + restored + `) عناصر من الملف النصي إلى متغيرات الذاكرة لمعالجتها مع بقاء النسخة الأصلية محفوظة في الملف.`;
+      }
+      updateProgressUI();
+      saveAppState();
+    }
+
+    function resetStation1() {
+      appState.s1.powerOn = true;
+      for (let i = 0; i < appState.s1.items.length; i++) {
+        appState.s1.items[i].zone = `bank`;
+      }
+      selectedS1Id = null;
+      const fbCard = document.getElementById(`s1-feedback`);
+      const fbText = document.getElementById(`s1-feedback-text`);
+      if (fbCard) fbCard.setAttribute(`data-status`, `soft`);
+      if (fbText) fbText.textContent = `اسحبي قطع البيانات إلى RAM وإلى data.txt ثم اختبري إيقاف البرنامج.`;
+      renderStation1();
+      saveAppState();
+    }
+
+    /* ================= STATION 2: SAME FOLDER RULE ================= */
+    function renderStation2() {
+      const projSlot = document.getElementById(`s2-slot-project`);
+      const downSlot = document.getElementById(`s2-slot-downloads`);
+      if (!projSlot || !downSlot) return;
+
+      projSlot.innerHTML = ``;
+      downSlot.innerHTML = ``;
+
+      const fileChip = document.createElement(`button`);
+      fileChip.type = `button`;
+      fileChip.className = `drag-item`;
+      fileChip.draggable = true;
+      fileChip.textContent = `file.txt`;
+      fileChip.ondragstart = function (ev) {
+        ev.dataTransfer.setData(`text/plain`, `s2-file`);
+      };
+      fileChip.onclick = function (ev) {
+        ev.stopPropagation();
+        toggleFileLocation();
+      };
+
+      if (appState.s2.fileLocation === `project`) {
+        projSlot.appendChild(fileChip);
+      } else {
+        downSlot.appendChild(fileChip);
+      }
+    }
+
+    function moveFileLocation(loc) {
+      appState.s2.fileLocation = loc;
+      renderStation2();
+      saveAppState();
+    }
+
+    function dropFileLocation(ev, loc) {
+      ev.preventDefault();
+      clearDropHighlights();
+      const id = ev.dataTransfer.getData(`text/plain`);
+      if (id === `s2-file`) moveFileLocation(loc);
+    }
+
+    function toggleFileLocation() {
+      moveFileLocation(appState.s2.fileLocation === `project` ? `downloads` : `project`);
+    }
+
+    function runFolderCheck() {
+      const con = document.getElementById(`s2-console`);
+      const card = document.getElementById(`s2-result-card`);
+      const hint = document.getElementById(`s2-hint`);
+      if (!con || !card) return;
+
+      if (appState.s2.fileLocation === `project`) {
+        appState.s2.testedFound = true;
+        con.setAttribute(`data-state`, `ok`);
+        con.textContent = `Welcome to Python! Programming is great! Let's start programming...`;
+        card.setAttribute(`data-status`, `ok`);
+        if (hint) hint.textContent = `صحيح! لأن file.txt في نفس مجلد program.py تم العثور عليه وقراءته بنجاح.`;
+        appState.completed.s2 = true;
+      } else {
+        appState.s2.testedMissing = true;
+        con.setAttribute(`data-state`, `error`);
+        con.textContent = `FileNotFoundError: [Errno 2] No such file or directory: 'file.txt'`;
+        card.setAttribute(`data-status`, `alert`);
+        if (hint) hint.textContent = `تعذّر الفتح لأن file.txt خارج مجلد program.py! انقليه إلى مجلد المشروع ثم أعيدي التشغيل.`;
+      }
+      updateProgressUI();
+      saveAppState();
+    }
+
+    /* ================= STATION 3: OPEN MODES & CLOSE ================= */
+    function renderStation3() {
+      const modes = [`r`, `w`, `a`, `r+`];
+      const ids = { r: `mode-btn-r`, w: `mode-btn-w`, a: `mode-btn-a`, 'r+': `mode-btn-rp` };
+      for (let i = 0; i < modes.length; i++) {
+        const m = modes[i];
+        const btn = document.getElementById(ids[m]);
+        if (btn) btn.setAttribute(`aria-pressed`, appState.s3.mode === m ? `true` : `false`);
+      }
+
+      const modeChip = document.getElementById(`s3-mode-chip`);
+      if (modeChip) modeChip.textContent = `الوضع: "` + appState.s3.mode + `"`;
+
+      const preview = document.getElementById(`s3-code-preview`);
+      if (preview) {
+        const line2 = appState.s3.mode === `r`
+          ? `print(f.read())`
+          : `f.write("` + (document.getElementById(`s3-write-input`) ? document.getElementById(`s3-write-input`).value : `\\nThis is the new text.`) + `")`;
+        preview.textContent = `f = open("file.txt", "` + appState.s3.mode + `")\n` + line2 + `\nf.close()`;
+      }
+
+      const existsBtn = document.getElementById(`s3-exists-btn`);
+      const diskBadge = document.getElementById(`s3-disk-badge`);
+      if (existsBtn) existsBtn.textContent = appState.s3.fileExists ? `حالة الملف: موجود` : `حالة الملف: غير موجود`;
+      if (diskBadge) {
+        diskBadge.textContent = appState.s3.fileExists ? `موجود` : `غير موجود`;
+        diskBadge.setAttribute(`data-status`, appState.s3.fileExists ? `ok` : `alert`);
+      }
+
+      const openBtn = document.getElementById(`s3-open-btn`);
+      const actBtn = document.getElementById(`s3-action-btn`);
+      const closeBtn = document.getElementById(`s3-close-btn`);
+      const openStateChip = document.getElementById(`s3-open-state-chip`);
+
+      if (openBtn) openBtn.disabled = appState.s3.isOpen;
+      if (actBtn) {
+        actBtn.disabled = !appState.s3.isOpen;
+        actBtn.textContent = appState.s3.mode === `r` ? `٢. تنفيذ f.read()` : `٢. تنفيذ f.write()`;
+      }
+      if (closeBtn) closeBtn.disabled = !appState.s3.isOpen;
+      if (openStateChip) {
+        openStateChip.textContent = appState.s3.isOpen
+          ? (appState.s3.hasPendingBuffer ? `مفتوح (بيانات معلّقة لم تُحفظ!)` : `مفتوح بالوضع "` + appState.s3.mode + `"`)
+          : `الملف مغلق بأمان`;
+        openStateChip.setAttribute(`data-status`, appState.s3.isOpen ? (appState.s3.hasPendingBuffer ? `warn` : `info`) : `ok`);
+      }
+
+      const diskView = document.getElementById(`s3-disk-view`);
+      if (diskView) {
+        diskView.innerHTML = ``;
+        if (!appState.s3.fileExists) {
+          const empty = document.createElement(`span`);
+          empty.className = `muted-note`;
+          empty.textContent = `الملف file.txt غير موجود على القرص حالياً.`;
+          diskView.appendChild(empty);
+        } else {
+          const lines = appState.s3.diskContent.split(`\n`);
+          for (let j = 0; j < lines.length; j++) {
+            const row = document.createElement(`div`);
+            row.className = `disk-line`;
+            const txt = document.createElement(`span`);
+            txt.textContent = lines[j] === `` ? `(سطر فارغ)` : lines[j];
+            row.appendChild(txt);
+            diskView.appendChild(row);
+          }
+        }
+      }
+    }
+
+    function dragMode(ev, mode) {
+      ev.dataTransfer.setData(`text/plain`, `mode:` + mode);
+    }
+
+    function dropMode(ev) {
+      ev.preventDefault();
+      clearDropHighlights();
+      const payload = ev.dataTransfer.getData(`text/plain`);
+      if (payload && payload.indexOf(`mode:`) === 0) {
+        selectMode(payload.slice(5));
+      }
+    }
+
+    function selectMode(mode) {
+      if (appState.s3.isOpen) {
+        const buf = document.getElementById(`s3-buffer-console`);
+        if (buf) buf.textContent = `أغلقي الملف أولاً بدالة close() قبل تغيير وضع الفتح!`;
+        return;
+      }
+      appState.s3.mode = mode;
+      const inputEl = document.getElementById(`s3-write-input`);
+      if (inputEl) {
+        if (mode === `w`) inputEl.value = `The previous text has been deleted...`;
+        else if (mode === `a` || mode === `r+`) inputEl.value = `\nThis is the new text.`;
+      }
+      renderStation3();
+      saveAppState();
+    }
+
+    function toggleS3FileExists() {
+      if (appState.s3.isOpen) return;
+      appState.s3.fileExists = !appState.s3.fileExists;
+      if (appState.s3.fileExists && !appState.s3.diskContent) {
+        appState.s3.diskContent = `Welcome to Python! Programming is great! Let's start programming...`;
+      }
+      renderStation3();
+      saveAppState();
+    }
+
+    function s3OpenFile() {
+      const m = appState.s3.mode;
+      const buf = document.getElementById(`s3-buffer-console`);
+      const bufCard = document.getElementById(`s3-buffer-card`);
+      if (!buf || !bufCard) return;
+
+      if ((m === `r` || m === `r+`) && !appState.s3.fileExists) {
+        buf.setAttribute(`data-state`, `error`);
+        bufCard.setAttribute(`data-status`, `alert`);
+        buf.textContent = m === `r+`
+          ? `FileNotFoundError: الوضع "r+" يفتح للقراءة والكتابة لكنه لا ينشئ ملفاً جديداً إذا لم يكن موجوداً!`
+          : `FileNotFoundError: الوضع "r" يتطلب وجود الملف مسبقاً.`;
+        return;
+      }
+
+      appState.s3.isOpen = true;
+      appState.s3.hasPendingBuffer = false;
+      buf.setAttribute(`data-state`, `ok`);
+      bufCard.setAttribute(`data-status`, `soft`);
+
+      if (m === `w`) {
+        appState.s3.fileExists = true;
+        appState.s3.bufferContent = ``;
+        appState.s3.diskContent = ``;
+        buf.textContent = `تم فتح الملف بالوضع "w": تم إنشاء ملف جديد/حذف جميع المحتويات السابقة بانتظار الكتابة.`;
+      } else if (m === `a`) {
+        appState.s3.fileExists = true;
+        appState.s3.bufferContent = appState.s3.diskContent;
+        buf.textContent = `تم فتح الملف بالوضع "a": المؤشر جاهز في نهاية الملف لإلحاق النص الجديد دون حذف السابق.`;
+      } else if (m === `r+`) {
+        appState.s3.bufferContent = appState.s3.diskContent;
+        buf.textContent = `تم فتح الملف بالوضع "r+": جاهز للقراءة والكتابة معاً.`;
+      } else {
+        appState.s3.bufferContent = appState.s3.diskContent;
+        buf.textContent = `تم فتح الملف بالوضع "r": جاهز لقراءة المحتوى فقط.`;
+      }
+      renderStation3();
+      saveAppState();
+    }
+
+    function s3RunOperation() {
+      const m = appState.s3.mode;
+      const buf = document.getElementById(`s3-buffer-console`);
+      const bufCard = document.getElementById(`s3-buffer-card`);
+      const inputEl = document.getElementById(`s3-write-input`);
+      if (!buf || !bufCard) return;
+
+      const rawText = inputEl ? inputEl.value : ``;
+      const parsedText = rawText.split(`\\n`).join(`\n`);
+
+      if (m === `r`) {
+        buf.textContent = `ناتج f.read():\n` + appState.s3.diskContent;
+        bufCard.setAttribute(`data-status`, `ok`);
+      } else if (m === `w`) {
+        appState.s3.bufferContent = parsedText;
+        appState.s3.hasPendingBuffer = true;
+        bufCard.setAttribute(`data-status`, `warn`);
+        buf.textContent = `الكتابة في الذاكرة المؤقتة:\n` + appState.s3.bufferContent + `\n\n[تنبيه] اضغطي close() ليتأكد نظام التشغيل من حفظ التغييرات على القرص!`;
+      } else {
+        appState.s3.bufferContent = appState.s3.diskContent + parsedText;
+        appState.s3.hasPendingBuffer = true;
+        bufCard.setAttribute(`data-status`, `warn`);
+        buf.textContent = `الإضافة في الذاكرة المؤقتة:\n` + appState.s3.bufferContent + `\n\n[تنبيه] اضغطي close() لحفظ النص الملحق نهائياً!`;
+      }
+      renderStation3();
+      saveAppState();
+    }
+
+    function s3CloseFile() {
+      const buf = document.getElementById(`s3-buffer-console`);
+      const bufCard = document.getElementById(`s3-buffer-card`);
+      if (appState.s3.hasPendingBuffer) {
+        appState.s3.diskContent = appState.s3.bufferContent;
+      }
+      appState.s3.isOpen = false;
+      appState.s3.hasPendingBuffer = false;
+      if (appState.s3.modesTried.indexOf(appState.s3.mode) === -1) {
+        appState.s3.modesTried.push(appState.s3.mode);
+      }
+      if (appState.s3.modesTried.length >= 2) {
+        appState.completed.s3 = true;
+      }
+      if (buf && bufCard) {
+        bufCard.setAttribute(`data-status`, `ok`);
+        buf.textContent = `f.close(): تم إغلاق الملف وتثبيت جميع عمليات القراءة والكتابة على القرص بنجاح.`;
+      }
+      renderStation3();
+      updateProgressUI();
+      saveAppState();
+    }
+
+    function resetS3Sample() {
+      appState.s3.isOpen = false;
+      appState.s3.hasPendingBuffer = false;
+      appState.s3.fileExists = true;
+      appState.s3.diskContent = `Welcome to Python! Programming is great! Let's start programming...`;
+      const buf = document.getElementById(`s3-buffer-console`);
+      const bufCard = document.getElementById(`s3-buffer-card`);
+      if (buf) {
+        buf.setAttribute(`data-state`, `ok`);
+        buf.textContent = `تمت استعادة file.txt الأصلي من الكتاب. اختاري وضعاً وابدئي الخطوة ١.`;
+      }
+      if (bufCard) bufCard.setAttribute(`data-status`, `soft`);
+      renderStation3();
+      saveAppState();
+    }
+
+    /* ================= STATION 4: READ, READLINE, READLINES & RIYADH.TXT ================= */
+    function renderStation4() {
+      const view = document.getElementById(`s4-cities-view`);
+      const cursorChip = document.getElementById(`s4-cursor-chip`);
+      const cleanChip = document.getElementById(`s4-clean-chip`);
+      if (view) {
+        view.innerHTML = ``;
+        for (let i = 0; i < INITIAL_CITY_LINES.length; i++) {
+          const row = document.createElement(`div`);
+          row.className = `disk-line` + (appState.s4.cursor === i ? ` is-cursor` : ``);
+          const nameSpan = document.createElement(`span`);
+          nameSpan.textContent = (i + 1) + `. ` + INITIAL_CITY_LINES[i];
+          const nlSpan = document.createElement(`span`);
+          nlSpan.className = `nl-badge`;
+          nlSpan.textContent = appState.s4.cleanedNewline ? `تمت إزالة \\n` : `\\n`;
+          row.appendChild(nameSpan);
+          row.appendChild(nlSpan);
+          view.appendChild(row);
+        }
+      }
+      if (cursorChip) {
+        cursorChip.textContent = appState.s4.cursor >= INITIAL_CITY_LINES.length
+          ? `المؤشر: نهاية الملف (EOF)`
+          : `المؤشر: السطر ` + (appState.s4.cursor + 1);
+      }
+      if (cleanChip) {
+        cleanChip.textContent = appState.s4.cleanedNewline ? `تم تنظيف القائمة بـ replace()` : `الرمز \\n موجود`;
+        cleanChip.setAttribute(`data-status`, appState.s4.cleanedNewline ? `ok` : `warn`);
+      }
+
+      const wordInput = document.getElementById(`s4-word-input`);
+      if (wordInput && appState.s4.searchWord) {
+        wordInput.value = appState.s4.searchWord;
+      }
+      updateRiyadhWordCount(false);
+    }
+
+    function markS4Method(methodName) {
+      if (appState.s4.methodsTried.indexOf(methodName) === -1) {
+        appState.s4.methodsTried.push(methodName);
+      }
+      if (appState.s4.methodsTried.length >= 2 && appState.s4.cleanedNewline) {
+        appState.completed.s4 = true;
+      }
+    }
+
+    function runS4Read() {
+      appState.s4.lastMethod = `read`;
+      appState.s4.cursor = INITIAL_CITY_LINES.length;
+      const code = document.getElementById(`s4-code-view`);
+      const con = document.getElementById(`s4-console`);
+      if (code) {
+        code.textContent = `f = open("cities.txt", "r")\nprint(f.read())\nf.close()`;
+      }
+      if (con) {
+        con.textContent = INITIAL_CITY_LINES.join(`\n`);
+      }
+      markS4Method(`read`);
+      renderStation4();
+      updateProgressUI();
+      saveAppState();
+    }
+
+    function stepS4Readline() {
+      appState.s4.lastMethod = `readline`;
+      const code = document.getElementById(`s4-code-view`);
+      const con = document.getElementById(`s4-console`);
+      if (code) {
+        code.textContent = `f = open("cities.txt", "r")\nline = f.readline()\nwhile line:\n    print(line)\n    line = f.readline()\nf.close()`;
+      }
+      if (con) {
+        if (appState.s4.cursor < INITIAL_CITY_LINES.length) {
+          const val = INITIAL_CITY_LINES[appState.s4.cursor];
+          appState.s4.cursor++;
+          con.textContent = `قراءة السطر رقم ` + appState.s4.cursor + ` عبر readline():\n"` + val + `\\n"`;
+        } else {
+          con.textContent = `"" (سلسلة فارغة — انتهت أسطر الملف، توقفت حلقة while!)`;
+        }
+      }
+      markS4Method(`readline`);
+      renderStation4();
+      updateProgressUI();
+      saveAppState();
+    }
+
+    function runS4Readlines() {
+      appState.s4.lastMethod = `readlines`;
+      appState.s4.cursor = INITIAL_CITY_LINES.length;
+      const code = document.getElementById(`s4-code-view`);
+      const con = document.getElementById(`s4-console`);
+      if (code) {
+        code.textContent = appState.s4.cleanedNewline
+          ? `citiesList = []\nf = open("cities.txt", "r")\nfor i in range(4):\n    city = f.readline()\n    c = city.replace("\\n", "")\n    citiesList.append(c)\nprint(citiesList)\nf.close()`
+          : `f = open("cities.txt", "r")\nprint(f.readlines())\nf.close()`;
+      }
+      if (con) {
+        const listStr = appState.s4.cleanedNewline
+          ? `['Riyadh', 'Jeddah', 'Abha', 'Dammam']`
+          : `['Riyadh\\n', 'Jeddah\\n', 'Abha\\n', 'Dammam\\n']`;
+        con.textContent = listStr;
+      }
+      markS4Method(`readlines`);
+      renderStation4();
+      updateProgressUI();
+      saveAppState();
+    }
+
+    function resetS4Cursor() {
+      appState.s4.cursor = 0;
+      const con = document.getElementById(`s4-console`);
+      if (con) con.textContent = `أعيد مؤشر القراءة إلى بداية الملف (السطر ١).`;
+      renderStation4();
+      saveAppState();
+    }
+
+    function dragCleanTool(ev) {
+      ev.dataTransfer.setData(`text/plain`, `clean-nl`);
+    }
+
+    function dropCleanNewline(ev) {
+      ev.preventDefault();
+      clearDropHighlights();
+      const d = ev.dataTransfer.getData(`text/plain`);
+      if (d === `clean-nl`) applyCleanNewline();
+    }
+
+    function applyCleanNewline() {
+      appState.s4.cleanedNewline = true;
+      runS4Readlines();
+    }
+
+    function updateRiyadhWordCount(shouldSave) {
+      const inputEl = document.getElementById(`s4-word-input`);
+      const textContainer = document.getElementById(`s4-riyadh-text`);
+      const con = document.getElementById(`s4-riyadh-console`);
+      const chip = document.getElementById(`s4-riyadh-count-chip`);
+      if (!textContainer || !con) return;
+
+      const word = inputEl ? inputEl.value.trim() : `Riyadh`;
+      appState.s4.searchWord = word;
+
+      let total = 0;
+      textContainer.innerHTML = ``;
+      for (let i = 0; i < RIYADH_PARAGRAPH_LINES.length; i++) {
+        const line = RIYADH_PARAGRAPH_LINES[i];
+        const p = document.createElement(`div`);
+        if (word && word.length > 0) {
+          const parts = line.split(word);
+          total += parts.length - 1;
+          for (let j = 0; j < parts.length; j++) {
+            p.appendChild(document.createTextNode(parts[j]));
+            if (j < parts.length - 1) {
+              const mark = document.createElement(`span`);
+              mark.className = `word-hit`;
+              mark.textContent = word;
+              p.appendChild(mark);
+            }
+          }
+        } else {
+          p.textContent = line;
+        }
+        textContainer.appendChild(p);
+      }
+
+      if (chip) chip.textContent = `عدد التكرارات: ` + total;
+      con.textContent = `Type a word: ` + (word || `""`) + `\nWord count for ` + (word || `""`) + ` in file: ` + total;
+      if (shouldSave !== false) saveAppState();
+    }
+
+    /* ================= STATION 5: GRADES.TXT LAB ================= */
+    function renderStation5() {
+      for (let i = 0; i < 5; i++) {
+        const inp = document.getElementById(`grade-` + i);
+        if (inp) inp.value = String(appState.s5.grades[i]);
+      }
+
+      const stepIdx = appState.s5.stepIndex;
+      const sumVal = appState.s5.sum;
+      const avgVal = stepIdx > 0 ? Number((sumVal / stepIdx).toFixed(2)) : 0;
+
+      const rawEl = document.getElementById(`s5-raw-val`);
+      const intEl = document.getElementById(`s5-int-val`);
+      const sumEl = document.getElementById(`s5-sum-val`);
+      const avgEl = document.getElementById(`s5-avg-val`);
+      if (rawEl) rawEl.textContent = stepIdx > 0 ? `"` + appState.s5.grades[stepIdx - 1] + `"` : `"—"`;
+      if (intEl) intEl.textContent = stepIdx > 0 ? String(appState.s5.grades[stepIdx - 1]) : `0`;
+      if (sumEl) sumEl.textContent = String(sumVal);
+      if (avgEl) avgEl.textContent = String(avgVal);
+
+      const stepBtn = document.getElementById(`s5-step-btn`);
+      const appendBtn = document.getElementById(`s5-append-btn`);
+      if (stepBtn) stepBtn.disabled = stepIdx >= 5;
+      if (appendBtn) appendBtn.disabled = stepIdx < 5 || appState.s5.appended;
+
+      const filePreview = document.getElementById(`s5-file-preview`);
+      if (filePreview) {
+        filePreview.innerHTML = ``;
+        for (let j = 0; j < appState.s5.grades.length; j++) {
+          const row = document.createElement(`div`);
+          row.className = `disk-line` + (j === stepIdx - 1 ? ` is-cursor` : ``);
+          row.textContent = String(appState.s5.grades[j]);
+          filePreview.appendChild(row);
+        }
+        if (appState.s5.appended) {
+          const r1 = document.createElement(`div`);
+          r1.className = `disk-line is-cursor`;
+          r1.textContent = `The sum of the grades is:` + sumVal;
+          const r2 = document.createElement(`div`);
+          r2.className = `disk-line is-cursor`;
+          r2.textContent = `The average of the grades is:` + avgVal;
+          filePreview.appendChild(r1);
+          filePreview.appendChild(r2);
+        }
+      }
+
+      const traceEl = document.getElementById(`s5-code-trace`);
+      if (traceEl) {
+        traceEl.innerHTML = ``;
+        const lines = [
+          `gr = open("grades.txt", "r")`,
+          `while grade:`,
+          `    gradeInt = int(grade)  # تحويل النص إلى عدد صحيح`,
+          `    sumGrades = sumGrades + gradeInt`,
+          `average = sumGrades / count`,
+          `gr = open("grades.txt", "a")`,
+          `gr.write("\\nThe sum of the grades is:" + str(sumGrades))`,
+          `gr.write("\\nThe average of the grades is:" + str(average))`
+        ];
+        for (let k = 0; k < lines.length; k++) {
+          const span = document.createElement(`span`);
+          let active = false;
+          if (stepIdx > 0 && stepIdx < 5 && (k === 1 || k === 2 || k === 3)) active = true;
+          if (stepIdx === 5 && !appState.s5.appended && k === 4) active = true;
+          if (appState.s5.appended && k >= 5) active = true;
+          span.className = `code-line` + (active ? ` is-active` : ``);
+          span.textContent = lines[k];
+          traceEl.appendChild(span);
+        }
+      }
+    }
+
+    function onGradesChanged() {
+      const next = [];
+      for (let i = 0; i < 5; i++) {
+        const inp = document.getElementById(`grade-` + i);
+        let v = inp ? Number(inp.value) : 0;
+        if (isNaN(v) || v < 0) v = 0;
+        if (v > 100) v = 100;
+        next.push(Math.round(v));
+      }
+      appState.s5.grades = next;
+      appState.s5.stepIndex = 0;
+      appState.s5.sum = 0;
+      appState.s5.appended = false;
+      renderStation5();
+      saveAppState();
+    }
+
+    function resetGradesDefaults() {
+      appState.s5.grades = [85, 90, 93, 87, 98];
+      appState.s5.stepIndex = 0;
+      appState.s5.sum = 0;
+      appState.s5.appended = false;
+      renderStation5();
+      saveAppState();
+    }
+
+    function stepGradeLoop() {
+      if (appState.s5.stepIndex < 5) {
+        const g = appState.s5.grades[appState.s5.stepIndex];
+        appState.s5.sum += g;
+        appState.s5.stepIndex++;
+        renderStation5();
+        saveAppState();
+      }
+    }
+
+    function appendGradesSummary() {
+      if (appState.s5.stepIndex >= 5) {
+        appState.s5.appended = true;
+        appState.completed.s5 = true;
+        renderStation5();
+        updateProgressUI();
+        saveAppState();
+      }
+    }
+
+    function resetGradesLoop() {
+      appState.s5.stepIndex = 0;
+      appState.s5.sum = 0;
+      appState.s5.appended = false;
+      renderStation5();
+      saveAppState();
+    }
+
+    /* ================= STATION 6: SUCCESS/FAILS & QUIZ ================= */
+    function renderStation6() {
+      const bank = document.getElementById(`s6-bank`);
+      const sucTray = document.getElementById(`s6-success-tray`);
+      const failTray = document.getElementById(`s6-fails-tray`);
+      if (!bank || !sucTray || !failTray) return;
+
+      bank.innerHTML = ``;
+      sucTray.innerHTML = ``;
+      failTray.innerHTML = ``;
+
+      let placedCount = 0;
+      let correctCount = 0;
+
+      for (let i = 0; i < appState.s6.students.length; i++) {
+        const st = appState.s6.students[i];
+        const expected = st.degree >= 50 ? `success` : `fails`;
+        if (st.zone !== `bank`) {
+          placedCount++;
+          if (st.zone === expected) correctCount++;
+        }
+
+        const el = document.createElement(`button`);
+        el.type = `button`;
+        el.className = `drag-item is-rtl-card` + (selectedStudentId === st.id ? ` is-selected` : ``);
+        el.draggable = true;
+        el.textContent = st.name + ` — الدرجة: ` + st.degree;
+        el.ondragstart = function (ev) {
+          ev.dataTransfer.setData(`text/plain`, st.id);
+          selectedStudentId = st.id;
+        };
+        el.onclick = function (ev) {
+          ev.stopPropagation();
+          selectedStudentId = selectedStudentId === st.id ? null : st.id;
+          renderStation6();
+        };
+
+        if (st.zone === `bank`) bank.appendChild(el);
+        else if (st.zone === `success`) sucTray.appendChild(el);
+        else failTray.appendChild(el);
+      }
+
+      const fbCard = document.getElementById(`s6-feedback`);
+      const fbText = document.getElementById(`s6-feedback-text`);
+      if (fbCard && fbText) {
+        if (placedCount === 0) {
+          fbCard.setAttribute(`data-status`, `soft`);
+          fbText.textContent = `اسحبي بطاقات الطالبات الست إلى الملف المناسب (انتبهي للدرجة 50 تماماً!).`;
+        } else if (placedCount < appState.s6.students.length) {
+          fbCard.setAttribute(`data-status`, `soft`);
+          fbText.textContent = `تم فرز ` + placedCount + ` من 6 طالبات (` + correctCount + ` صحيحة حتى الآن).`;
+        } else if (correctCount === appState.s6.students.length) {
+          fbCard.setAttribute(`data-status`, `ok`);
+          fbText.textContent = `ممتاز! تم فرز جميع الطالبات بدقة (بما في ذلك هند صاحبة الدرجة 50 في Success.txt لأن الشرط >= 50).`;
+          appState.completed.s6 = true;
+        } else {
+          fbCard.setAttribute(`data-status`, `alert`);
+          fbText.textContent = `يوجد خطأ في فرز إحدى الطالبات (` + correctCount + ` من 6 صحيحة). راجعي شرط النجاح (>= 50) وأنقري على البطاقة لإعادة نقلها.`;
+        }
+      }
+
+      renderQuiz();
+      updateProgressUI();
+    }
+
+    function moveStudent(studentId, targetZone) {
+      for (let i = 0; i < appState.s6.students.length; i++) {
+        if (appState.s6.students[i].id === studentId) {
+          appState.s6.students[i].zone = targetZone;
+          break;
+        }
+      }
+      selectedStudentId = null;
+      renderStation6();
+      saveAppState();
+    }
+
+    function dropStudent(ev, targetZone) {
+      ev.preventDefault();
+      clearDropHighlights();
+      const id = ev.dataTransfer.getData(`text/plain`) || selectedStudentId;
+      if (id) moveStudent(id, targetZone);
+    }
+
+    function placeSelectedStudent(targetZone) {
+      if (selectedStudentId) moveStudent(selectedStudentId, targetZone);
+    }
+
+    function autoSortStudents() {
+      for (let i = 0; i < appState.s6.students.length; i++) {
+        const st = appState.s6.students[i];
+        st.zone = st.degree >= 50 ? `success` : `fails`;
+      }
+      selectedStudentId = null;
+      renderStation6();
+      saveAppState();
+    }
+
+    function resetStation6() {
+      for (let i = 0; i < appState.s6.students.length; i++) {
+        appState.s6.students[i].zone = `bank`;
+      }
+      selectedStudentId = null;
+      renderStation6();
+      saveAppState();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      const scoreChip = document.getElementById(`quiz-score-chip`);
+      if (!container) return;
+
+      container.innerHTML = ``;
+      let score = 0;
+
+      for (let i = 0; i < QUIZ_ITEMS.length; i++) {
+        const q = QUIZ_ITEMS[i];
+        const chosen = appState.s6.quizAnswers[String(q.id)];
+        const hasAnswered = typeof chosen === `boolean`;
+        const isCorrect = hasAnswered && chosen === q.answer;
+        if (isCorrect) score++;
+
+        const row = document.createElement(`div`);
+        row.className = `quiz-row`;
+
+        const top = document.createElement(`div`);
+        top.className = `quiz-row-top`;
+
+        const label = document.createElement(`strong`);
+        label.textContent = q.text;
+
+        const btnGroup = document.createElement(`div`);
+        btnGroup.className = `btn-row`;
+
+        const btnTrue = document.createElement(`button`);
+        btnTrue.type = `button`;
+        btnTrue.className = chosen === true ? `btn btn-primary` : `btn btn-ghost`;
+        btnTrue.textContent = `صحيحة`;
+        btnTrue.onclick = function () { answerQuiz(q.id, true); };
+
+        const btnFalse = document.createElement(`button`);
+        btnFalse.type = `button`;
+        btnFalse.className = chosen === false ? `btn btn-blue` : `btn btn-ghost`;
+        btnFalse.textContent = `خطأ`;
+        btnFalse.onclick = function () { answerQuiz(q.id, false); };
+
+        btnGroup.appendChild(btnTrue);
+        btnGroup.appendChild(btnFalse);
+        top.appendChild(label);
+        top.appendChild(btnGroup);
+        row.appendChild(top);
+
+        if (hasAnswered) {
+          const fb = document.createElement(`div`);
+          fb.className = `chip`;
+          fb.setAttribute(`data-status`, isCorrect ? `ok` : `alert`);
+          fb.textContent = (isCorrect ? `إجابة صحيحة — ` : `حاولي مرة أخرى — `) + q.explain;
+          row.appendChild(fb);
+        }
+        container.appendChild(row);
+      }
+
+      if (scoreChip) scoreChip.textContent = `النتيجة: ` + score + ` / ` + QUIZ_ITEMS.length;
+    }
+
+    function answerQuiz(id, val) {
+      appState.s6.quizAnswers[String(id)] = val;
+      renderQuiz();
+      saveAppState();
+    }
+
+    /* ================= EXPORT & RESET ================= */
+    function exportProgressReport() {
+      const done = Object.keys(appState.completed).filter(function (k) { return appState.completed[k]; }).length;
+      const lines = [
+        `ملخص إنجاز الطالبة - المحاكي العملي لدرس الملفات في بايثون`,
+        `إعداد المعلمة: عالية اليامي`,
+        `المحطات المكتملة: ` + done + ` من 6`,
+        `مجموع الدرجات المحسوب في معمل grades.txt: ` + appState.s5.sum,
+        `محتوى file.txt الأخير: ` + appState.s3.diskContent
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `python-files-lab-summary.txt`
+        });
+      }
+    }
+
+    function handleResetAll(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `انقري مرة أخرى لتأكيد المسح`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `إعادة ضبط المختبر`;
+      appState = createDefaultState();
+      selectedS1Id = null;
+      selectedStudentId = null;
+      renderAll();
+      saveAppState();
+    }
+
+    function renderAll() {
+      renderStation1();
+      renderStation2();
+      renderStation3();
+      renderStation4();
+      renderStation5();
+      renderStation6();
+      updateProgressUI();
+      refreshIcons();
+    }
+
+    async function initApp() {
+      const saved = (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`)
+        ? await window.notebookAppApi.getAppState()
+        : null;
+
+      if (saved && typeof saved === `object` && saved.completed) {
+        appState = Object.assign(createDefaultState(), saved);
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

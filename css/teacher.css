@@ -1,0 +1,15 @@
+.tgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.chart { width: 100%; height: auto; direction: ltr; }
+.chart text { font-family: "Plex Arabic", sans-serif; font-size: 12px; fill: #46506e; }
+.chart .axis { stroke: #d9ccb0; }
+.chart .v { font-weight: 700; fill: #2b3350; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .82rem; margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 4px; vertical-align: middle; }
+.caveat { background: #fff8e8; border-right: 4px solid var(--gold); border-radius: 10px; padding: 10px 14px; font-size: .9rem; }
+.demo-banner { background: var(--coral); color: #fff; text-align: center; padding: 8px; font-weight: 700; position: sticky; top: 60px; z-index: 20; border-radius: 10px; margin-bottom: 12px; }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.filters select { width: auto; }
+.login { max-width: 460px; margin: 40px auto; }
+td.num, th.num { text-align: center; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: #fbf6ec; }
