@@ -419,3 +419,16 @@ footer.foot a { color: var(--cyan-l); }
 @media (max-width: 480px) { .cline { font-size: .84rem; padding: 6px 4px; grid-template-columns: 20px auto; gap: 2px 6px; } .codeboard .slot { min-width: 58px; min-height: 44px; margin: 0 2px; padding: 2px 6px; } }
 @media (max-width: 1099px) { .topbar .chip.who { display: none; } }
 .shell.solo { grid-template-columns: minmax(0, 1fr) !important; }
+/* التعريف بالدرس التكيفي ورسالة الترحيب */
+.about-lead { font-size: 1.05rem; max-width: 70ch; }
+.vark { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.vk { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-m); background: #fff; border: 1.5px solid var(--pearl-3); }
+.vk h3 { margin: 0 0 4px; font-size: 1.05rem; color: var(--navy-800); }
+.vk p { margin: 0; font-size: .93rem; color: var(--ink-2); line-height: 1.7; }
+@media (max-width: 640px) { .vark { grid-template-columns: minmax(0, 1fr); } }
+.letter { background: linear-gradient(180deg, #fffdf6, #fff6e0); border: 2px solid rgba(242, 185, 74, .55); }
+.letter-in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; }
+.letter h2 { margin-top: 0; }
+.letter p { line-height: 1.9; max-width: 72ch; }
+.letter .sign { margin-top: 14px; color: var(--navy-800); }
+@media (max-width: 560px) { .letter-in { grid-template-columns: minmax(0, 1fr); } .letter-art { justify-self: start; } }
