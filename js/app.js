@@ -152,17 +152,6 @@
         </div>
         <div class="hero-art" aria-hidden="true"><span class="pad"></span><img class="stu" src="${STUDENT_IMG.pointing}" alt="" width="400" height="400" fetchpriority="high"><div class="byte-float">${B.svg("welcome", 150)}</div></div>
       </section>
-      <section class="panel about" aria-labelledby="aboutH">
-        <h2 id="aboutH" class="h-ic">${I("python", 44)} درس تكيفي: الملفات في بايثون</h2>
-        <p class="about-lead">درس <b>الملفات Files</b> في وحدة <b>البرمجة المتقدمة بلغة Python</b>، صُمِّم درساً <b>تكيفياً</b> يراعي أنماط التعلم لدى الطالبات: تتعلمين نواتج الدرس الستة نفسها، لكن بالطريقة الأقرب إليك. تعتمد الرحلة على الأنماط الأربعة في <b>نموذج VARK</b>:</p>
-        <div class="vark">
-          <div class="vk">${I("video", 52)}<div><h3>البصري <span dir="ltr">(Visual)</span></h3><p>يستوعب أسرع عبر الصور، الخرائط الذهنية، الرسوم البيانية، العروض التقديمية، والفيديوهات.</p></div></div>
-          <div class="vk">${I("audio", 52)}<div><h3>السمعي <span dir="ltr">(Auditory)</span></h3><p>يفضل الشرح الشفهي، النقاشات الجماعية، التسجيلات الصوتية، والبودكاست أو التكرار بصوت عالٍ.</p></div></div>
-          <div class="vk">${I("comic", 52)}<div><h3>القرائي/الكتابي <span dir="ltr">(Read/Write)</span></h3><p>يرتاح في قراءة النصوص والأدلة، تدوين الملاحظات، وصياغة الملخصات والبحوث.</p></div></div>
-          <div class="vk">${I("lab", 52)}<div><h3>الحركي <span dir="ltr">(Kinesthetic)</span></h3><p>يتعلم بالممارسة المباشرة، التجارب العملية، المحاكاة، الألعاب التعليمية، ولعب الأدوار.</p></div></div>
-        </div>
-        <p class="small muted" style="margin-top:12px">في بداية الرحلة تجيبين عن سؤالين لنعرف النمط الذي تفضلينه، ويبقى بإمكانك فتح أي مسار آخر في أي محطة. النمط يصف طريقة تفضلينها لتلقي المحتوى، ولا يحدد قدراتك.</p>
-      </section>
       <section class="panel letter" aria-labelledby="letterH">
         <div class="letter-in">
           <div class="letter-art" aria-hidden="true">${I("cert", 64)}</div>
@@ -174,6 +163,19 @@
           </div>
         </div>
       </section>
+      <details class="panel about">
+        <summary><span class="h-ic">${I("python", 44)}<span class="about-t">درس تكيفي: الملفات في بايثون</span></span><span class="about-more">اضغطي للتعرّف على الدرس</span></summary>
+        <div class="about-body">
+        <p class="about-lead">درس <b>الملفات Files</b> في وحدة <b>البرمجة المتقدمة بلغة Python</b>، صُمِّم درساً <b>تكيفياً</b> يراعي أنماط التعلم لدى الطالبات: تتعلمين نواتج الدرس الستة نفسها، لكن بالطريقة الأقرب إليك. تعتمد الرحلة على الأنماط الأربعة في <b>نموذج VARK</b>:</p>
+        <div class="vark">
+          <div class="vk">${I("video", 52)}<div><h3>البصري <span dir="ltr">(Visual)</span></h3><p>يستوعب أسرع عبر الصور، الخرائط الذهنية، الرسوم البيانية، العروض التقديمية، والفيديوهات.</p></div></div>
+          <div class="vk">${I("audio", 52)}<div><h3>السمعي <span dir="ltr">(Auditory)</span></h3><p>يفضل الشرح الشفهي، النقاشات الجماعية، التسجيلات الصوتية، والبودكاست أو التكرار بصوت عالٍ.</p></div></div>
+          <div class="vk">${I("comic", 52)}<div><h3>القرائي/الكتابي <span dir="ltr">(Read/Write)</span></h3><p>يرتاح في قراءة النصوص والأدلة، تدوين الملاحظات، وصياغة الملخصات والبحوث.</p></div></div>
+          <div class="vk">${I("lab", 52)}<div><h3>الحركي <span dir="ltr">(Kinesthetic)</span></h3><p>يتعلم بالممارسة المباشرة، التجارب العملية، المحاكاة، الألعاب التعليمية، ولعب الأدوار.</p></div></div>
+        </div>
+        <p class="small muted" style="margin-top:12px">في بداية الرحلة تجيبين عن سؤالين لنعرف النمط الذي تفضلينه، ويبقى بإمكانك فتح أي مسار آخر في أي محطة. النمط يصف طريقة تفضلينها لتلقي المحتوى، ولا يحدد قدراتك.</p>
+        </div>
+      </details>
       <section class="feature-row" aria-label="ماذا ينتظرك">
         <div class="feature">${I("map", 48)}<div><h3>ست محطات</h3><p>لكل ناتج تعلم محطة: محتوى بالطريقة التي تفضلينها، ثم سؤال تحقق قصير.</p></div></div>
         <div class="feature">${I("robot", 48)}<div><h3>بايت يرافقك</h3><p>يلمّح ويوجّه ويقترح طرق شرح بديلة، ويصمت في القياسين القبلي والبعدي.</p></div></div>

@@ -432,3 +432,11 @@ footer.foot a { color: var(--cyan-l); }
 .letter p { line-height: 1.9; max-width: 72ch; }
 .letter .sign { margin-top: 14px; color: var(--navy-800); }
 @media (max-width: 560px) { .letter-in { grid-template-columns: minmax(0, 1fr); } .letter-art { justify-self: start; } }
+details.about > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 48px; }
+details.about > summary::-webkit-details-marker { display: none; }
+details.about .about-t { font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); font-weight: 700; color: var(--navy-800); }
+details.about .about-more { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--royal-d); background: #eef3ff; border: 1.5px solid #c9d7ff; border-radius: 999px; padding: 6px 14px; font-size: .9rem; }
+details.about .about-more::after { content: ""; width: 9px; height: 9px; border-left: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(-45deg) translateY(-2px); transition: transform .25s var(--ease); }
+details.about[open] .about-more::after { transform: rotate(135deg) translateY(-2px); }
+details.about .about-body { margin-top: 14px; }
+details.about > summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; border-radius: 12px; }
