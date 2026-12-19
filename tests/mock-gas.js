@@ -42,7 +42,7 @@ vm.runInContext(fs.readFileSync(path.join(ROOT, "backend/Code.gs"), "utf8"), ctx
 ctx.setup();
 
 let failNext = 0; // لمحاكاة انقطاع الخادم
-const types = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".mjs": "application/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".zip": "application/zip", ".jpg": "image/jpeg", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".m4a": "audio/mp4", ".srt": "text/plain; charset=utf-8", ".vtt": "text/vtt; charset=utf-8", ".ttf": "font/ttf" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".mjs": "application/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".zip": "application/zip", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".m4a": "audio/mp4", ".srt": "text/plain; charset=utf-8", ".vtt": "text/vtt; charset=utf-8", ".ttf": "font/ttf" };
 http.createServer((req, res) => {
   if (req.url.startsWith("/exec")) {
     let body = ""; req.on("data", d => body += d); req.on("end", () => {
@@ -57,7 +57,7 @@ http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split("?")[0].split("#")[0]); if (p.endsWith("/")) p += "index.html";
   const f = path.join(ROOT, p);
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end("404"); }
-  if (p === "/js/config.js") { const t = fs.readFileSync(f, "utf8").replace('BACKEND_URL: ""', `BACKEND_URL: "http://localhost:${PORT}/exec"`).replace("SYNC_INTERVAL_MS: 20000", "SYNC_INTERVAL_MS: 2000"); res.writeHead(200, { "Content-Type": types[".js"] }); return res.end(t); }
+  if (p === "/js/config.js") { const t = fs.readFileSync(f, "utf8").replace(/BACKEND_URL: "[^"]*"/, `BACKEND_URL: "http://localhost:${PORT}/exec"`).replace("SYNC_INTERVAL_MS: 20000", "SYNC_INTERVAL_MS: 2000"); res.writeHead(200, { "Content-Type": types[".js"] }); return res.end(t); }
   const stat = fs.statSync(f), range = req.headers.range, type = types[path.extname(f)] || "application/octet-stream";
   if (range) {
     const [a, b] = range.replace("bytes=", "").split("-"); const s = +a, e = b ? +b : stat.size - 1;

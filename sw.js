@@ -1,12 +1,12 @@
 /* عامل الخدمة: يحفظ واجهة الموقع لتفتح دون اتصال، فتستعيد الطالبة جلستها بعد الانقطاع.
    لا يخزّن بيانات الطالبات (تبقى في التخزين المحلي حتى تأكيد الخادم)،
    ولا يخزّن طلبات الحفظ إلى Google. */
-const VERSION = "fl-v1.0.1";
+const VERSION = "fl-v2.0.0";
 const CORE = [
   "./", "index.html", "teacher.html", "simulator.html", "css/style.css", "css/teacher.css",
-  "js/config.js", "js/content.js", "js/byte.js", "js/store.js", "js/labs.js", "js/challenge.js", "js/app.js", "js/teacher.js", "js/py-worker.js",
+  "js/config.js", "js/icons.js", "js/visuals.js", "js/content.js", "js/byte.js", "js/store.js", "js/labs.js", "js/challenge.js", "js/app.js", "js/teacher.js", "js/py-worker.js",
   "fonts/IBMPlexSansArabic-Regular.ttf", "fonts/IBMPlexSansArabic-SemiBold.ttf", "fonts/IBMPlexSansArabic-Bold.ttf", "fonts/IBMPlexMono-Regular.ttf",
-  "media/img/student-pointing.webp", "media/img/student-celebrate.webp", "media/srt/files-lesson.srt", "media/srt/lost-data.srt"
+  "media/img/student-pointing.webp", "media/scenes/gate.svg", "media/scenes/control.svg", "media/scenes/lab.svg", "media/scenes/rw.svg", "media/scenes/command.svg", "media/scenes/hall.svg", "media/img/student-celebrate.webp", "media/srt/files-lesson.srt", "media/srt/lost-data.srt"
 ];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

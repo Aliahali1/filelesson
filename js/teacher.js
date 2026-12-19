@@ -13,7 +13,7 @@
 
   /* ---------------- الدخول ---------------- */
   function login() {
-    root.innerHTML = `<section class="card login"><h2>🔐 دخول المعلمة</h2>
+    root.innerHTML = `<section class="panel login"><h2 class="h-ic">${Icons.icon("lock", 40)} دخول المعلمة</h2>
       ${CFG.BACKEND_URL ? `<p class="small muted">يُتحقق من الرمز على خادم Google، ولا يُحفظ في هذه الصفحة.</p>
       <label class="f" for="pin">رمز المعلمة</label><input id="pin" type="password" autocomplete="current-password" inputmode="numeric">
       <div class="err" id="lErr"></div><button class="btn gold" id="lBtn">دخول</button>` : `<p class="notice small">الموقع غير مربوط بعد بجدول Google (BACKEND_URL فارغ في js/config.js). يمكنك عرض بيانات التجارب المحفوظة على هذا الجهاز فقط.</p>
@@ -153,7 +153,7 @@
     document.getElementById("logoutBtn").classList.remove("hidden");
     document.getElementById("logoutBtn").onclick = () => { RAW = null; location.reload(); };
     const chip = document.getElementById("srcChip"); chip.classList.remove("hidden");
-    chip.textContent = { server: "☁️ السجل المركزي", local: "💻 بيانات هذا الجهاز", demo: "🧪 بيانات توضيحية" }[SOURCE];
+    chip.innerHTML = { server: Icons.icon("cloud", 18) + " السجل المركزي", local: Icons.icon("laptop", 18) + " بيانات هذا الجهاز", demo: Icons.icon("lab", 18) + " بيانات توضيحية" }[SOURCE];
     const all = model();
     const S = FILTER === "all" ? all : all.filter(s => s.cls === FILTER);
     const n = S.length;
@@ -166,7 +166,7 @@
     const outRows = C.OUTCOMES.map(o => ({ label: o.n + ". " + o.title, ind: S.filter(s => s.outcomes[o.id].status === "mastered_independent").length, sup: S.filter(s => s.outcomes[o.id].status === "mastered_supported").length, rev: S.filter(s => s.outcomes[o.id].status === "needs_review").length, none: S.filter(s => !s.outcomes[o.id].status).length }));
     const chD = [0, 1, 2, 3, 4].map(k => ({ l: k + "/4", v: S.filter(s => s.chBest === k).length, c: k === 4 ? "#2f7d5b" : "#46506e" }));
     const rated = S.filter(s => s.rating !== null);
-    const satD = [1, 2, 3, 4, 5].map(k => ({ l: "⭐" + k, v: rated.filter(s => s.rating === k).length, c: "#e3ae4f" }));
+    const satD = [1, 2, 3, 4, 5].map(k => ({ l: k + " نجوم", v: rated.filter(s => s.rating === k).length, c: "#e3ae4f" }));
     const sc = S.filter(s => s.post !== null);
     const r = pearson(sc.map(s => s.hints), sc.map(s => s.post));
     const done = S.filter(s => s.stage === "report").length;
@@ -174,7 +174,7 @@
 
     root.innerHTML = `
       ${SOURCE === "demo" ? `<div class="demo-banner">بيانات توضيحية مصطنعة لتجربة اللوحة فقط — ليست بيانات طالبات حقيقية</div>` : ""}
-      <section class="card"><div class="row between"><h2>مؤشرات الأداء</h2>
+      <section class="panel"><div class="row between"><h2>مؤشرات الأداء</h2>
         <div class="filters"><label>الفصل: <select id="fCls"><option value="all">كل الفصول</option>${C.CLASSES.map(c => `<option ${FILTER === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
         <button class="btn gold sm" id="xlsBtn">⬇️ تصدير Excel</button>${SOURCE === "server" ? `<button class="btn ghost sm" id="reload">تحديث</button>` : ""}</div></div>
         <div class="kpis" style="margin-top:12px">
@@ -190,27 +190,27 @@
         <p class="small muted" style="margin-top:8px">القياس القبلي والبعدي سؤالان لكل منهما: مؤشر أولي للتغير فقط، ولا يكفي للحكم على إتقان النواتج الستة.</p>
       </section>
       <section class="tgrid">
-        <div class="card"><h3>1. مقارنة متوسط القبلي والبعدي (%)</h3>${bars([{ l: "القبلي", v: mPre, c: "#9aa6ae" }, { l: "البعدي", v: mPost, c: "#2f7d5b" }], { max: 100, unit: "%" })}</div>
-        <div class="card"><h3>توزيع الفصول</h3>${bars(classes)}</div>
-        <div class="card"><h3>2. توزيع تفضيلات تقديم المحتوى</h3>${bars(prefD)}<p class="small muted">تفضيل لطريقة العرض في هذه التجربة، وليس تصنيفاً للقدرات.</p></div>
-        <div class="card"><h3>3. توزيع المسارات التعليمية</h3>${bars(pathD)}</div>
-        <div class="card"><h3>4. نسب إكمال الأنشطة لكل ناتج (%)</h3>${bars(actD, { max: 100, unit: "%" })}</div>
-        <div class="card"><h3>5. مستوى تحقق كل ناتج تعلم</h3>${stacked(outRows, ["ind", "sup", "rev", "none"], ["#2f7d5b", "#6fae8f", "#b8432a", "#c9c3b4"], ["إتقان مستقل", "إتقان بمساندة", "يحتاج مراجعة", "لم يُجب"])}</div>
-        <div class="card"><h3>6. توزيع درجات التحدي العملي (أفضل محاولة)</h3>${bars(chD)}</div>
-        <div class="card"><h3>7. رضا الطالبات</h3>${bars(satD)}<p class="small">المتوسط: <b>${f1(mean(rated.map(s => s.rating)))}</b> من 5 · ساعدتها التجربة على الفهم: ${C.SATISFACTION.q2opts.map(o => `${o} (${rated.filter(s => s.helped === o).length})`).join("، ")}</p></div>
-        <div class="card"><h3>8. العلاقة الوصفية بين التلميحات والأداء البعدي</h3>${scatter(sc.map(s => ({ x: s.hints, y: s.post, c: PCOL[s.path], t: `${s.hints} تلميح · ${s.post}%` })), "عدد التلميحات", "البعدي %")}
+        <div class="panel"><h3>1. مقارنة متوسط القبلي والبعدي (%)</h3>${bars([{ l: "القبلي", v: mPre, c: "#9aa6ae" }, { l: "البعدي", v: mPost, c: "#2f7d5b" }], { max: 100, unit: "%" })}</div>
+        <div class="panel"><h3>توزيع الفصول</h3>${bars(classes)}</div>
+        <div class="panel"><h3>2. توزيع تفضيلات تقديم المحتوى</h3>${bars(prefD)}<p class="small muted">تفضيل لطريقة العرض في هذه التجربة، وليس تصنيفاً للقدرات.</p></div>
+        <div class="panel"><h3>3. توزيع المسارات التعليمية</h3>${bars(pathD)}</div>
+        <div class="panel"><h3>4. نسب إكمال الأنشطة لكل ناتج (%)</h3>${bars(actD, { max: 100, unit: "%" })}</div>
+        <div class="panel"><h3>5. مستوى تحقق كل ناتج تعلم</h3>${stacked(outRows, ["ind", "sup", "rev", "none"], ["#2f7d5b", "#6fae8f", "#b8432a", "#c9c3b4"], ["إتقان مستقل", "إتقان بمساندة", "يحتاج مراجعة", "لم يُجب"])}</div>
+        <div class="panel"><h3>6. توزيع درجات التحدي العملي (أفضل محاولة)</h3>${bars(chD)}</div>
+        <div class="panel"><h3>7. رضا الطالبات</h3>${bars(satD)}<p class="small">المتوسط: <b>${f1(mean(rated.map(s => s.rating)))}</b> من 5 · ساعدتها التجربة على الفهم: ${C.SATISFACTION.q2opts.map(o => `${o} (${rated.filter(s => s.helped === o).length})`).join("، ")}</p></div>
+        <div class="panel"><h3>8. العلاقة الوصفية بين التلميحات والأداء البعدي</h3>${scatter(sc.map(s => ({ x: s.hints, y: s.post, c: PCOL[s.path], t: `${s.hints} تلميح · ${s.post}%` })), "عدد التلميحات", "البعدي %")}
           <p class="small">معامل ارتباط بيرسون الوصفي: <b>${r === null ? "—" : f1(r * 100) / 100}</b> (ن = ${sc.length}). علاقة وصفية فقط، والبعدي سؤالان، فلا يُستنتج منها سبب.</p></div>
       </section>
-      <section class="card"><h2>التحليل المقارن للمسارات (وصفي واستكشافي)</h2>
+      <section class="panel"><h2>التحليل المقارن للمسارات (وصفي واستكشافي)</h2>
         <div class="caveat"><b>ضوابط القراءة:</b> المقارنة وصفية واستكشافية، وليست إثباتاً للسببية. الطالبات اخترن مساراتهن ذاتياً، والاختيار الذاتي قد يرتبط بخصائص أخرى تؤثر في النتائج. لا يُستنتج أن مساراً أفضل لاختلاف المتوسطات، ولا يُعدّ تفضيل التعلم سبباً مباشراً للتحصيل. انتبهي لأعداد كل مجموعة؛ المجموعات الأقل من 5 لا تُقرأ.</div>
         <div class="scroll-x" style="margin-top:12px"><table class="t"><thead><tr><th>المسار</th><th class="num">ن</th><th class="num">متوسط التحسن (ن.م)</th><th class="num">الانحراف</th><th class="num">متوسط الزمن (د)</th><th class="num">إكمال المسار</th><th class="num">نواتج متقنة (من 6)</th><th class="num">إتقان مستقل</th><th class="num">متوسط التحدي</th><th class="num">اجتياز التحدي</th></tr></thead><tbody>
           ${Object.values(C.PATHS).map(p => { const G = S.filter(s => s.path === p.id), gp = G.filter(s => s.pre !== null && s.post !== null), small = G.length < 5;
             const md = mean(gp.map(s => s.post - s.pre)), mast = mean(G.map(s => Object.values(s.outcomes).filter(o => /mastered/.test(o.status || "")).length)), ind = mean(G.map(s => Object.values(s.outcomes).filter(o => o.status === "mastered_independent").length));
-            return `<tr ${small ? 'style="opacity:.55"' : ""}><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${PCOL[p.id]}"></i> ${p.icon} ${p.name}${small ? ' <span class="small">(عدد قليل)</span>' : ""}</td><td class="num">${G.length}</td><td class="num">${f1(md)}</td><td class="num">${f1(sd(gp.map(s => s.post - s.pre)))}</td><td class="num">${f1(mean(G.map(s => s.minutes)))}</td><td class="num">${G.length ? Math.round(G.filter(s => s.stage === "report").length / G.length * 100) : 0}%</td><td class="num">${f1(mast)}</td><td class="num">${f1(ind)}</td><td class="num">${f1(mean(G.map(s => s.chBest)))}</td><td class="num">${G.length ? Math.round(G.filter(s => s.chPassed).length / G.length * 100) : 0}%</td></tr>`; }).join("")}
+            return `<tr ${small ? 'style="opacity:.55"' : ""}><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${PCOL[p.id]}"></i> ${Icons.icon(p.icon, 18)} ${p.name}${small ? ' <span class="small">(عدد قليل)</span>' : ""}</td><td class="num">${G.length}</td><td class="num">${f1(md)}</td><td class="num">${f1(sd(gp.map(s => s.post - s.pre)))}</td><td class="num">${f1(mean(G.map(s => s.minutes)))}</td><td class="num">${G.length ? Math.round(G.filter(s => s.stage === "report").length / G.length * 100) : 0}%</td><td class="num">${f1(mast)}</td><td class="num">${f1(ind)}</td><td class="num">${f1(mean(G.map(s => s.chBest)))}</td><td class="num">${G.length ? Math.round(G.filter(s => s.chPassed).length / G.length * 100) : 0}%</td></tr>`; }).join("")}
         </tbody></table></div></section>
-      <section class="card"><h2>سجل الطالبات</h2><p class="small muted">انقري على صف لعرض التفاصيل. يظهر الاسم للمعلمة فقط.</p>
+      <section class="panel"><h2>سجل الطالبات</h2><p class="small muted">انقري على صف لعرض التفاصيل. يظهر الاسم للمعلمة فقط.</p>
         <div class="scroll-x"><table class="t"><thead><tr><th>الطالبة</th><th>الفصل</th><th>المسار</th><th class="num">قبلي</th><th class="num">بعدي</th>${C.OUTCOMES.map(o => `<th class="num" title="${o.title}">ن${o.n}</th>`).join("")}<th class="num">التحدي</th><th class="num">تلميحات</th><th class="num">دقائق</th><th>المرحلة</th></tr></thead><tbody>
-          ${S.map(s => `<tr class="clickable" data-id="${esc(s.id)}"><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${s.path ? C.PATHS[s.path].icon : ""}</td><td class="num">${s.pre ?? "—"}</td><td class="num">${s.post ?? "—"}</td>${C.OUTCOMES.map(o => { const st = s.outcomes[o.id].status; const m = { mastered_independent: ["#2f7d5b", "م"], mastered_supported: ["#6fae8f", "س"], needs_review: ["#b8432a", "ر"] }[st] || ["#c9c3b4", "–"]; return `<td class="num"><span class="pill" style="background:${m[0]}" title="${st ? C.STATUS[st] ? C.STATUS[st].t : "يحتاج مراجعة" : "لم يُجب"}">${m[1]}</span></td>`; }).join("")}<td class="num">${s.chBest === null ? "—" : s.chBest + "/4"}${s.chPassed ? " ✓" : ""}</td><td class="num">${s.hints}</td><td class="num">${s.minutes ?? "—"}</td><td class="small">${esc(STAGE_AR[s.stage] || s.stage)}</td></tr>`).join("") || `<tr><td colspan="16">لا توجد سجلات بعد.</td></tr>`}
+          ${S.map(s => `<tr class="clickable" data-id="${esc(s.id)}"><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${s.path ? C.PATHS[s.path].short : ""}</td><td class="num">${s.pre ?? "—"}</td><td class="num">${s.post ?? "—"}</td>${C.OUTCOMES.map(o => { const st = s.outcomes[o.id].status; const m = { mastered_independent: ["#2f7d5b", "م"], mastered_supported: ["#6fae8f", "س"], needs_review: ["#b8432a", "ر"] }[st] || ["#c9c3b4", "–"]; return `<td class="num"><span class="pill" style="background:${m[0]}" title="${st ? C.STATUS[st] ? C.STATUS[st].t : "يحتاج مراجعة" : "لم يُجب"}">${m[1]}</span></td>`; }).join("")}<td class="num">${s.chBest === null ? "—" : s.chBest + "/4"}${s.chPassed ? " ✓" : ""}</td><td class="num">${s.hints}</td><td class="num">${s.minutes ?? "—"}</td><td class="small">${esc(STAGE_AR[s.stage] || s.stage)}</td></tr>`).join("") || `<tr><td colspan="16">لا توجد سجلات بعد.</td></tr>`}
         </tbody></table></div><p class="small muted">م = إتقان مستقل · س = إتقان بمساندة · ر = يحتاج مراجعة · – = لم يُجب</p></section>`;
     document.getElementById("fCls").onchange = e => { FILTER = e.target.value; dashboard(); };
     document.getElementById("xlsBtn").onclick = () => exportXlsx(S);
@@ -221,7 +221,7 @@
   function detail(s) {
     const rows = SHEETS.map(sh => [sh, (RAW[sh] || []).filter(r => r.session_id === s.id)]).filter(([, r]) => r.length);
     const m = document.createElement("div"); m.className = "modal";
-    m.innerHTML = `<div class="box"><button class="btn ghost sm x">✕ إغلاق</button><h2>${esc(s.name)} · ${esc(s.cls)}</h2>
+    m.innerHTML = `<div class="box"><button class="btn ghost sm x">إغلاق</button><h2>${esc(s.name)} · ${esc(s.cls)}</h2>
       ${rows.map(([sh, rs]) => `<h3>${sh}</h3><div class="scroll-x"><table class="t"><thead><tr>${Object.keys(rs[0]).filter(k => !["state_json", "resume_hash", "code"].includes(k)).map(k => `<th>${esc(k)}</th>`).join("")}</tr></thead><tbody>${rs.map(r => `<tr>${Object.keys(rs[0]).filter(k => !["state_json", "resume_hash", "code"].includes(k)).map(k => `<td>${esc(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("")}
       ${(RAW.Practical_Challenge || []).filter(r => r.session_id === s.id && r.code).slice(-1).map(r => `<h3>آخر كود في التحدي</h3><pre><code>${esc(r.code)}</code></pre>`).join("")}</div>`;
     m.querySelector(".x").onclick = () => m.remove(); m.onclick = e => { if (e.target === m) m.remove(); };
@@ -250,5 +250,6 @@
     XLSX.writeFile(wb, `filelesson-results-${new Date().toISOString().slice(0, 10)}${SOURCE === "demo" ? "-DEMO" : ""}.xlsx`);
   }
 
+  document.getElementById("brandIc").innerHTML = Icons.icon("progress", 40);
   login();
 })();

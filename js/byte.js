@@ -5,104 +5,147 @@
 window.Byte = (function () {
   const C = window.CONTENT;
 
-  /* ---------- الهوية البصرية: روبوت لؤلؤي بعينين سماويتين ---------- */
-  function svg(mood = "neutral", size = 120) {
+  /* ---------- الهوية البصرية: روبوت ثلاثي الأبعاد بثماني حالات ----------
+     الخامات من مكتبة الأيقونات (لؤلؤي، فضي، سماوي) فيبقى العالم البصري واحداً. */
+  const ALIAS = { neutral: "explain", happy: "encourage", cheer: "success", concern: "error" };
+  function arm(side, pose) {
+    // side: 1 يمين الشكل، -1 يساره. pose: down | up | wave | point | chin | thumb
+    const sx = side > 0 ? 136 : 44;
+    const P = {
+      down:  `M${sx} 150 q${12 * side} 16 ${8 * side} 36`,
+      up:    `M${sx} 146 q${22 * side} -18 ${20 * side} -54`,
+      wave:  `M${sx} 146 q${26 * side} -10 ${30 * side} -46`,
+      point: `M${sx} 148 q${30 * side} 4 ${40 * side} -8`,
+      chin:  `M${sx} 150 q${-6 * side} 20 ${-28 * side} -6`,
+      thumb: `M${sx} 150 q${22 * side} 4 ${26 * side} -20`
+    }[pose];
+    const end = { down: [sx + 8 * side, 186], up: [sx + 20 * side, 92], wave: [sx + 30 * side, 100], point: [sx + 40 * side, 140], chin: [sx - 28 * side, 144], thumb: [sx + 26 * side, 130] }[pose];
+    return `<path d="${P}" stroke="url(#gMetal)" stroke-width="13" fill="none" stroke-linecap="round"/><path d="${P}" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round" transform="translate(-2 -2)"/>
+      <circle cx="${end[0]}" cy="${end[1]}" r="9.5" fill="url(#gPearl)" stroke="#a9b8c6"/>${pose === "thumb" ? `<rect x="${end[0] - 3}" y="${end[1] - 17}" width="6" height="12" rx="3" fill="url(#gPearl)" stroke="#a9b8c6"/>` : ""}${pose === "wave" ? `<path d="M${end[0] + 12 * side} ${end[1] - 14} q${6 * side} 6 0 14 M${end[0] + 18 * side} ${end[1] - 20} q${8 * side} 10 0 24" stroke="#5ee7ff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>` : ""}`;
+  }
+  function svg(mood = "explain", size = 120) {
+    mood = ALIAS[mood] || mood;
+    const E = {
+      welcome:   { eyes: "arc", mouth: "smile", l: "down", r: "wave" },
+      think:     { eyes: "up", mouth: "flat", l: "chin", r: "down", extra: "dots" },
+      explain:   { eyes: "open", mouth: "talk", l: "down", r: "point" },
+      hint:      { eyes: "open", mouth: "smile", l: "down", r: "up", extra: "bulb" },
+      success:   { eyes: "arc", mouth: "open", l: "up", r: "up", extra: "spark" },
+      error:     { eyes: "tilt", mouth: "wobble", l: "chin", r: "down", extra: "q" },
+      encourage: { eyes: "arc", mouth: "smile", l: "down", r: "thumb" },
+      celebrate: { eyes: "star", mouth: "open", l: "up", r: "up", extra: "confetti" }
+    }[mood] || { eyes: "open", mouth: "smile", l: "down", r: "down" };
+    const eyeL = 74, eyeR = 106, ey = 82;
     const eyes = {
-      neutral: `<rect x="62" y="70" width="16" height="22" rx="8" class="b-eye"/><rect x="102" y="70" width="16" height="22" rx="8" class="b-eye"/>`,
-      happy:   `<path d="M60 84 q10 -14 20 0" class="b-eyeline"/><path d="M100 84 q10 -14 20 0" class="b-eyeline"/>`,
-      cheer:   `<path d="M58 86 q12 -18 24 0" class="b-eyeline"/><path d="M98 86 q12 -18 24 0" class="b-eyeline"/><circle cx="54" cy="96" r="5" fill="#ff9db5" opacity=".55"/><circle cx="126" cy="96" r="5" fill="#ff9db5" opacity=".55"/>`,
-      think:   `<rect x="62" y="74" width="16" height="16" rx="8" class="b-eye"/><rect x="102" y="70" width="16" height="22" rx="8" class="b-eye"/><circle cx="140" cy="44" r="4" class="b-dot"/><circle cx="150" cy="32" r="5.5" class="b-dot"/><circle cx="162" cy="18" r="7" class="b-dot"/>`,
-      concern: `<path d="M60 74 l18 6" class="b-eyeline"/><path d="M120 74 l-18 6" class="b-eyeline"/><rect x="63" y="80" width="14" height="14" rx="7" class="b-eye"/><rect x="103" y="80" width="14" height="14" rx="7" class="b-eye"/>`,
-      hint:    `<rect x="62" y="70" width="16" height="22" rx="8" class="b-eye"/><rect x="102" y="72" width="16" height="18" rx="8" class="b-eye"/><path d="M146 26 l6 -10 l6 10 z" fill="#ffd54a"/><circle cx="152" cy="34" r="9" fill="#ffd54a" opacity=".9"/>`
-    };
+      open: `<rect x="${eyeL - 7}" y="${ey - 11}" width="14" height="22" rx="7"/><rect x="${eyeR - 7}" y="${ey - 11}" width="14" height="22" rx="7"/>`,
+      arc:  `<path d="M${eyeL - 9} ${ey + 4} q9 -14 18 0M${eyeR - 9} ${ey + 4} q9 -14 18 0" class="b-line"/>`,
+      up:   `<rect x="${eyeL - 6}" y="${ey - 13}" width="12" height="15" rx="6"/><rect x="${eyeR - 6}" y="${ey - 13}" width="12" height="15" rx="6"/>`,
+      tilt: `<path d="M${eyeL - 9} ${ey - 10} l16 5M${eyeR + 9} ${ey - 10} l-16 5" class="b-line" style="stroke-width:4"/><rect x="${eyeL - 6}" y="${ey - 3}" width="12" height="14" rx="6"/><rect x="${eyeR - 6}" y="${ey - 3}" width="12" height="14" rx="6"/>`,
+      star: [eyeL, eyeR].map(x => `<path d="M${x} ${ey - 11}l3 7 7 1-5 5 1.5 7-6.5-3.5-6.5 3.5 1.5-7-5-5 7-1z"/>`).join("")
+    }[E.eyes];
     const mouth = {
-      neutral: `<path d="M82 104 q8 6 16 0" class="b-mouth"/>`,
-      happy:   `<path d="M78 102 q12 12 24 0" class="b-mouth"/>`,
-      cheer:   `<path d="M76 100 q14 18 28 0 z" class="b-mouthfill"/>`,
-      think:   `<path d="M84 106 h12" class="b-mouth"/>`,
-      concern: `<path d="M80 108 q10 -7 20 0" class="b-mouth"/>`,
-      hint:    `<path d="M80 103 q10 8 20 0" class="b-mouth"/>`
-    };
-    const arms = mood === "cheer"
-      ? `<path d="M40 150 q-22 -24 -18 -52" class="b-arm"/><path d="M140 150 q22 -24 18 -52" class="b-arm"/><circle cx="22" cy="96" r="8" class="b-hand"/><circle cx="158" cy="96" r="8" class="b-hand"/>`
-      : mood === "hint"
-      ? `<path d="M40 152 q-16 14 -12 34" class="b-arm"/><path d="M140 150 q24 -10 26 -38" class="b-arm"/><circle cx="28" cy="188" r="8" class="b-hand"/><circle cx="166" cy="110" r="8" class="b-hand"/>`
-      : `<path d="M40 152 q-16 14 -12 34" class="b-arm"/><path d="M140 152 q16 14 12 34" class="b-arm"/><circle cx="28" cy="188" r="8" class="b-hand"/><circle cx="152" cy="188" r="8" class="b-hand"/>`;
-    return `<svg class="byte-svg mood-${mood}" width="${size}" height="${size * 1.25}" viewBox="0 0 180 225" role="img" aria-label="بايت">
-      <defs>
-        <radialGradient id="bPearl" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef3f6"/><stop offset="1" stop-color="#c3ced6"/></radialGradient>
-        <linearGradient id="bSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f6f8"/><stop offset=".5" stop-color="#a9b6c0"/><stop offset="1" stop-color="#7d8b96"/></linearGradient>
-        <linearGradient id="bVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a36"/><stop offset="1" stop-color="#0b131b"/></linearGradient>
-        <radialGradient id="bShadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5b7f95" stop-opacity=".35"/><stop offset="1" stop-color="#5b7f95" stop-opacity="0"/></radialGradient>
-        <filter id="bGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
-      <ellipse cx="90" cy="214" rx="46" ry="8" fill="url(#bShadow)" class="b-shadow"/>
+      smile: `<path d="M80 102 q10 9 20 0" class="b-line" style="stroke-width:4"/>`,
+      talk: `<ellipse cx="90" cy="103" rx="7" ry="4.5"/>`,
+      flat: `<path d="M83 104 h14" class="b-line" style="stroke-width:4"/>`,
+      open: `<path d="M78 99 q12 16 24 0z"/>`,
+      wobble: `<path d="M80 105 q5 -4 10 0 t10 0" class="b-line" style="stroke-width:3.5"/>`
+    }[E.mouth];
+    const extra = {
+      dots: `<g fill="#c9d8e6"><circle cx="146" cy="44" r="4"/><circle cx="156" cy="31" r="5.5"/><circle cx="168" cy="16" r="7.5"/></g>`,
+      bulb: `<g transform="translate(150 22)"><circle r="12" fill="url(#gGold)" filter="url(#fGlow)"/><rect x="-5" y="11" width="10" height="7" rx="2" fill="url(#gMetal)"/><path d="M-4 3l4-7 4 7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`,
+      spark: `<g fill="#5ee7ff" filter="url(#fGlow)"><path d="M24 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M158 30l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z"/></g>`,
+      q: `<text x="148" y="46" font-size="30" font-weight="700" fill="#8ff3ff" font-family="sans-serif">?</text><path d="M134 66 q4 8 0 12 q-4 -4 0 -12z" fill="#8ff3ff" opacity=".8"/>`,
+      confetti: `<g>${[[20, 30, "#f2b94a"], [36, 12, "#22c7e6"], [150, 14, "#8a5cf0"], [164, 40, "#1fbf7a"], [12, 70, "#f26b4f"], [170, 76, "#f2b94a"]].map(([x, y, c], i) => `<rect x="${x}" y="${y}" width="7" height="11" rx="2" fill="${c}" transform="rotate(${i * 37} ${x} ${y})"/>`).join("")}</g>`
+    }[E.extra] || "";
+    return `<svg class="byte-svg mood-${mood}" width="${size}" height="${Math.round(size * 1.25)}" viewBox="0 0 180 225" role="img" aria-label="بايت: ${{ welcome: "يلوّح مرحباً", think: "يفكر", explain: "يشرح", hint: "يقدم تلميحاً", success: "يحتفل بالنجاح", error: "يفكر في الخطأ", encourage: "يشجعك", celebrate: "يحتفل بإكمال الرحلة" }[mood] || "بايت"}">
+      <ellipse cx="90" cy="216" rx="46" ry="7" fill="#06102b" opacity=".28" class="b-shadow"/>
       <g class="b-body">
-        ${arms}
-        <path d="M46 146 q0 -14 14 -16 h60 q14 2 14 16 v28 q0 22 -44 26 q-44 -4 -44 -26z" fill="url(#bPearl)" stroke="#b5c2cb" stroke-width="1.5"/>
-        <rect x="70" y="150" width="40" height="22" rx="8" fill="#dfe8ee" stroke="#b5c2cb"/>
-        <circle cx="90" cy="161" r="6" fill="#5ce1f0" filter="url(#bGlow)" class="b-core"/>
-        <rect x="80" y="124" width="20" height="10" rx="4" fill="url(#bSilver)"/>
+        ${arm(-1, E.l)}${arm(1, E.r)}
+        <path d="M46 146 q0 -16 16 -18 h56 q16 2 16 18 v26 q0 24 -44 28 q-44 -4 -44 -28z" fill="url(#gPearl)" stroke="#a9b8c6" stroke-width="1.4"/>
+        <path d="M54 150 q36 10 72 0" stroke="#22c7e6" stroke-width="2.4" fill="none" opacity=".75" filter="url(#fGlow)"/>
+        <path d="M60 186 q30 8 60 0" stroke="#22c7e6" stroke-width="2" fill="none" opacity=".55"/>
+        <rect x="72" y="156" width="36" height="20" rx="9" fill="url(#gNavy)"/>
+        <circle cx="90" cy="166" r="6" fill="#5ee7ff" filter="url(#fGlow)" class="b-core"/>
+        <rect x="78" y="122" width="24" height="10" rx="4" fill="url(#gMetal)"/>
         <g class="b-head">
-          <rect x="84" y="14" width="12" height="16" rx="5" fill="url(#bSilver)"/>
-          <circle cx="90" cy="12" r="6" fill="#5ce1f0" filter="url(#bGlow)" class="b-antenna"/>
-          <rect x="30" y="28" width="120" height="98" rx="46" fill="url(#bPearl)" stroke="#b5c2cb" stroke-width="1.5"/>
-          <ellipse cx="30" cy="80" rx="10" ry="18" fill="#9fbfae" stroke="#7e9c8c"/>
-          <ellipse cx="150" cy="80" rx="10" ry="18" fill="#9fbfae" stroke="#7e9c8c"/>
-          <circle cx="30" cy="80" r="4" fill="#5ce1f0" filter="url(#bGlow)"/>
-          <circle cx="150" cy="80" r="4" fill="#5ce1f0" filter="url(#bGlow)"/>
-          <rect x="44" y="52" width="92" height="64" rx="28" fill="url(#bVisor)"/>
-          <path d="M56 60 q20 -8 44 -4" stroke="#ffffff" stroke-opacity=".18" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <g filter="url(#bGlow)">${eyes[mood] || eyes.neutral}${mouth[mood] || mouth.neutral}</g>
+          <rect x="85" y="12" width="10" height="16" rx="4" fill="url(#gMetal)"/>
+          <circle cx="90" cy="10" r="7" fill="url(#gCyan)" filter="url(#fGlow)" class="b-antenna"/>
+          <rect x="28" y="26" width="124" height="100" rx="48" fill="url(#gPearl)" stroke="#a9b8c6" stroke-width="1.4"/>
+          <path d="M44 40 q46 -18 92 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>
+          <ellipse cx="28" cy="78" rx="10" ry="19" fill="url(#gMetal)"/><ellipse cx="152" cy="78" rx="10" ry="19" fill="url(#gMetal)"/>
+          <circle cx="28" cy="78" r="4" fill="#5ee7ff" filter="url(#fGlow)"/><circle cx="152" cy="78" r="4" fill="#5ee7ff" filter="url(#fGlow)"/>
+          <rect x="42" y="52" width="96" height="64" rx="28" fill="url(#gNavy)" stroke="#1b2a55" stroke-width="2"/>
+          <path d="M54 60 q22 -7 46 -4" stroke="#fff" stroke-opacity=".16" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <g class="b-face" fill="#5ee7ff" filter="url(#fGlow)">${eyes}${mouth}</g>
         </g>
+        ${extra}
       </g>
     </svg>`;
   }
 
-  /* ---------- لوحة بايت (فقاعة الحديث) ---------- */
-  let dock, bubble, avatar, speakBtn, silent = false, lastText = "";
+  /* ---------- لوحة بايت ----------
+     الحاسوب (≥1100px): بطاقة ثابتة بجانب المحتوى.
+     الجوال واللوحي: زر عائم صغير يفتح نافذة مساعدة قابلة للإغلاق ولا تغطي المحتوى تلقائياً. */
+  let dock, avatar, fab, speakBtn, silent = false, lastText = "", lastMood = "welcome";
+  const wide = () => window.matchMedia("(min-width: 1100px)").matches;
   function mount() {
     dock = document.getElementById("byteDock");
+    fab = document.getElementById("byteFab");
     if (!dock) return;
+    const I = window.Icons ? window.Icons.icon : () => "";
     dock.innerHTML = `
-      <div class="byte-avatar" id="byteAvatar" aria-hidden="true">${svg("happy", 96)}</div>
-      <div class="byte-bubble" id="byteBubble" role="status" aria-live="polite">
+      <div class="byte-card" role="status" aria-live="polite">
+        <div class="byte-avatar" id="byteAvatar">${svg("welcome", 120)}</div>
         <div class="byte-name">بايت <small>رفيقك في رحلة الإنقاذ</small></div>
         <div class="byte-text" id="byteText"></div>
         <div class="byte-actions">
-          <button class="mini" id="byteSpeak" type="button" title="استمعي إلى بايت">🔊 استمعي</button>
-          <button class="mini" id="byteHide" type="button" title="تصغير">—</button>
+          <button class="mini" id="byteSpeak" type="button">${I("sound", 20)} استمعي</button>
+          <button class="mini byte-sheet-close" id="byteClose" type="button">${I("xclose", 20)} إغلاق</button>
         </div>
       </div>`;
-    bubble = document.getElementById("byteBubble");
     avatar = document.getElementById("byteAvatar");
     speakBtn = document.getElementById("byteSpeak");
     speakBtn.onclick = () => speak(lastText);
-    document.getElementById("byteHide").onclick = () => dock.classList.toggle("collapsed");
-    avatar.onclick = () => dock.classList.toggle("collapsed");
+    document.getElementById("byteClose").onclick = () => openSheet(false);
     if (!("speechSynthesis" in window)) speakBtn.hidden = true;
+    if (fab) {
+      fab.innerHTML = `<span class="dot"></span>${svg("welcome", 64)}`;
+      fab.onclick = () => openSheet(!dock.classList.contains("open"));
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && dock.classList.contains("open")) openSheet(false); });
+  }
+  function openSheet(v) {
+    if (!dock) return;
+    dock.classList.toggle("open", v);
+    if (fab) { fab.setAttribute("aria-expanded", v); if (v) fab.classList.remove("new"); }
+    if (v) { clearTimeout(say._t); say._t = setTimeout(() => { if (!wide()) openSheet(false); }, 12000); }
   }
 
-  function say(text, mood = "neutral", opts = {}) {
+  function say(text, mood = "explain", opts = {}) {
     if (!dock) mount();
     if (!dock) return;
     if (silent && !opts.force) return;
     lastText = text.replace(/<[^>]+>/g, "");
-    dock.classList.remove("hidden", "collapsed");
-    avatar.innerHTML = svg(mood, 96);
+    lastMood = mood;
+    dock.classList.remove("hidden");
+    if (fab) { fab.classList.remove("hidden"); fab.innerHTML = `<span class="dot"></span>${svg(mood, 64)}`; }
+    avatar.innerHTML = svg(mood, 120);
     avatar.classList.remove("pop"); void avatar.offsetWidth; avatar.classList.add("pop");
     document.getElementById("byteText").innerHTML = text;
     if (opts.speak) speak(lastText);
-    // على الشاشات الصغيرة تُطوى الفقاعة تلقائياً حتى لا تغطي المحتوى (تُفتح بالنقر على بايت)
-    clearTimeout(say._t);
-    if (window.innerWidth < 700) say._t = setTimeout(() => dock.classList.add("collapsed"), 9000);
+    // على الشاشات الصغيرة: لا تُفتح النافذة تلقائياً إلا للرسائل المهمة (تلميح، خطأ، احتفال)
+    if (!wide()) {
+      if (opts.open) openSheet(true);
+      else if (fab && !dock.classList.contains("open")) fab.classList.add("new");
+    }
   }
 
   /* أثناء الاختبار القبلي والبعدي يصمت بايت تماماً */
   function setSilent(v) {
     silent = v;
     if (!dock) mount();
-    if (dock) dock.classList.toggle("hidden", v);
+    if (dock) { dock.classList.toggle("hidden", v); if (v) dock.classList.remove("open"); }
+    if (fab) fab.classList.toggle("hidden", v);
     if (v && "speechSynthesis" in window) speechSynthesis.cancel();
   }
 
@@ -185,5 +228,5 @@ window.Byte = (function () {
     human: "المعلمة هي صاحبة القرار التربوي، وتطّلع على كل السجلات في لوحة التحكم."
   };
 
-  return { svg, mount, say, setSilent, speak, hasArabicVoice, hintFor, explain, praise, diagnose, suggestAlt, welcome, CARD, esc };
+  return { svg, mount, say, setSilent, openSheet, speak, hasArabicVoice, hintFor, explain, praise, diagnose, suggestAlt, welcome, CARD, esc };
 })();

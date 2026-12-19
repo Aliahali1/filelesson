@@ -10,7 +10,7 @@ window.Labs = (function () {
 
   function render(el, oid, done, say) {
     const L = C.LABS[oid];
-    el.innerHTML = `<div class="lab"><p><b>🧪 المهمة:</b> ${L.prompt}</p><div class="labbody"></div><p class="labmsg small muted" aria-live="polite"></p></div>`;
+    el.innerHTML = `<div class="lab"><p>${Icons.icon("lab",26)} <b>المهمة:</b> ${L.prompt}</p><div class="labbody"></div><p class="labmsg small muted" aria-live="polite"></p></div>`;
     const body = el.querySelector(".labbody"), msg = el.querySelector(".labmsg");
     const note = (t, ok) => { msg.innerHTML = t; msg.style.color = ok ? "var(--ok)" : ""; };
     ({ order, mode, read, write, close })[L.type](body, L, done, note, say, oid);
@@ -46,7 +46,7 @@ window.Labs = (function () {
       body.querySelectorAll(".slot").forEach((s, i) => s.classList.add(placed[i] === L.cards[i] ? "ok" : "bad"));
       if (ok) {
         body.querySelector("#diskBox").textContent = "85\n90\n93\n87\n98";
-        note("✔ ترتيب صحيح: فتح، ثم قراءة أو كتابة، ثم إغلاق. والآن الدرجات محفوظة في الملف.", true); done();
+        note("ترتيب صحيح: فتح، ثم قراءة أو كتابة، ثم إغلاق. والآن الدرجات محفوظة في الملف.", true); done();
       } else note("الترتيب غير صحيح. فكّري: هل نقرأ من ملف مغلق؟ اضغطي «إعادة الترتيب».");
     };
     draw();
@@ -66,9 +66,9 @@ window.Labs = (function () {
       if (m === "w") box.innerHTML = base.map(x => `<span class="del">${x}</span>`).join("\n") + "\n<span class='add'>(محتوى جديد)</span>";
       if (m === "a") box.innerHTML = base.join("\n") + "\n<span class='add'>95  ← أُضيفت في النهاية</span>";
       if (m === "r+") box.innerHTML = base.join("\n") + "\n<span class='cur'># قراءة وكتابة، ولا يُنشئ ملفاً غير موجود</span>";
-      if (m === t.a) { mm.innerHTML = `<span style="color:var(--ok)">✔ الوضع "${m}" مناسب لهذه المهمة.</span>`; solved.add(i); }
+      if (m === t.a) { mm.innerHTML = `<span style="color:var(--ok)">الوضع "${m}" مناسب لهذه المهمة.</span>`; solved.add(i); }
       else mm.innerHTML = `<span style="color:var(--bad)">الوضع "${m}" لا يناسب هذه المهمة. لاحظي أثره على الملف وجرّبي غيره.</span>`;
-      if (solved.size === L.tasks.length) { note("✔ أحسنتِ! اخترتِ الوضع المناسب للمهام الثلاث.", true); done(); }
+      if (solved.size === L.tasks.length) { note("أحسنتِ! اخترتِ الوضع المناسب للمهام الثلاث.", true); done(); }
     });
   }
 
@@ -93,7 +93,7 @@ window.Labs = (function () {
       if (f === "readline") { out.textContent = (rest[0] !== undefined ? rest[0] : "''  # نص فارغ: انتهى الملف") + "\n\n# readline(): سطر واحد ويتحرك المؤشر"; cur = Math.min(cur + 1, L.lines.length); }
       if (f === "readlines") { out.textContent = "[" + rest.map((x, i) => `'${x}${cur + i < L.lines.length - 1 ? "\\n" : ""}'`).join(", ") + "]\n\n# readlines(): قائمة List، كل سطر عنصر"; cur = L.lines.length; }
       tried.add(f); draw();
-      if (tried.size === 3) { note("✔ جرّبتِ الدوال الثلاث. لاحظتِ الفرق بين النص الواحد والسطر والقائمة؟", true); done(); }
+      if (tried.size === 3) { note("جرّبتِ الدوال الثلاث. لاحظتِ الفرق بين النص الواحد والسطر والقائمة؟", true); done(); }
       else note(`جرّبتِ ${tried.size} من 3 دوال. أعيدي المؤشر للبداية قبل تجربة دالة جديدة.`);
     });
   }
@@ -120,7 +120,7 @@ window.Labs = (function () {
       tried.add(mode);
       if (mode === "w") say("لاحظي: الوضع w حذف الدرجات السابقة وبقيت القيمة الجديدة فقط.", "think");
       else say("لاحظي: الوضع a أضاف القيمة في النهاية وحافظ على الدرجات السابقة.", "happy");
-      if (tried.has(target)) { note(target === "w" ? "✔ شاهدتِ أثر الكتابة بالوضع w. جرّبي a أيضاً للمقارنة." : "✔ شاهدتِ أثر الإلحاق بالوضع a. جرّبي w للمقارنة.", true); done(); }
+      if (tried.has(target)) { note(target === "w" ? "شاهدتِ أثر الكتابة بالوضع w. جرّبي a أيضاً للمقارنة." : "شاهدتِ أثر الإلحاق بالوضع a. جرّبي w للمقارنة.", true); done(); }
       body.querySelector("#wreset").focus();
     };
   }
@@ -138,7 +138,7 @@ window.Labs = (function () {
       <div><div class="lbl">ذاكرة مؤقتة لنظام التشغيل (Buffer)</div><div class="filebox" id="cBuf"></div></div>
       <div><div class="lbl">grades.txt على القرص</div><div class="filebox" id="cDisk"></div></div></div>`;
     const draw = () => {
-      body.querySelector("#cState").textContent = open ? "🔓 مفتوح" : "🔒 مغلق";
+      body.querySelector("#cState").textContent = open ? "الملف مفتوح" : "الملف مغلق";
       body.querySelector("#cBuf").innerHTML = buffer.length ? buffer.map(x => `<span class="add">${x}  (بانتظار الحفظ)</span>`).join("\n") : "(فارغ)";
       body.querySelector("#cDisk").textContent = disk.join("\n");
     };
@@ -157,7 +157,7 @@ window.Labs = (function () {
     };
     q("#cReset").onclick = () => { buffer = []; disk = ["85", "90", "93"]; open = false; draw(); };
     const check = () => {
-      if (seen.has("lost") && seen.has("saved")) { note("✔ جرّبتِ الحالتين: دون إغلاق ضاعت التغييرات، ومع close() حُفظت.", true); done(); }
+      if (seen.has("lost") && seen.has("saved")) { note("جرّبتِ الحالتين: دون إغلاق ضاعت التغييرات، ومع close() حُفظت.", true); done(); }
       else note(seen.has("saved") ? "جرّبي الآن: افتحي، اكتبي، ثم أوقفي البرنامج قبل الإغلاق." : seen.has("lost") ? "جرّبي الآن: افتحي، اكتبي، ثم استدعي f.close()." : "");
     };
   }

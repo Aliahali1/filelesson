@@ -8,16 +8,18 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/teacher.css">
 </head>
-<body>
+<body data-scene="command">
+  <div class="scene" aria-hidden="true"></div>
   <header class="topbar">
-    <div class="brand"><div class="logo">📊</div><div>لوحة المعلمة<small>رحلة إنقاذ الذاكرة الضائعة · تحليلات التعلم</small></div></div>
+    <div class="brand"><span class="h-ic" id="brandIc"></span><div class="t">لوحة المعلمة<small>رحلة إنقاذ الذاكرة الضائعة · تحليلات التعلم</small></div></div>
     <div class="spacer"></div>
     <span class="chip hidden" id="srcChip"></span>
     <button class="btn ghost sm hidden" id="logoutBtn">خروج</button>
   </header>
-  <main id="tapp"></main>
+  <div class="shell solo"><main id="tapp"></main></div>
   <footer class="foot">إعداد المعلمة: عالية اليامي · المتوسطة السابعة والستون بمكة المكرمة · <a href="index.html">موقع الطالبة</a></footer>
   <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/content.js"></script>
   <script src="vendor/xlsx/xlsx.full.min.js" defer></script>
   <script src="js/teacher.js"></script>

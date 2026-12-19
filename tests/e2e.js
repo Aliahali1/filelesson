@@ -53,7 +53,7 @@ async function speedMedia(p, sel) { await p.waitForSelector(sel); await p.evalua
   check("13b لا إرسال قبل الإجابة عن السؤالين", (await p.textContent("#tErr")).length > 0);
   await p.click('[data-q="0"][data-i="0"]'); await p.click('[data-q="1"][data-i="1"]');
   await p.click("#tSubmit");
-  await p.waitForSelector(".map");
+  await p.waitForSelector(".stations");
   check("13c القبلي 1/2 = 50% ولا تُكشف الإجابات", await p.evaluate(() => Store.state.pre.score === 1 && Store.state.pre.pct === 50) && !(await p.content()).includes("fb-ok"));
   await p.screenshot({ path: SHOTS + "/02-map.png" });
 
@@ -127,34 +127,54 @@ async function speedMedia(p, sel) { await p.waitForSelector(sel); await p.evalua
   check("10 إكمال المحاكي المصغر (الإغلاق)", await p.evaluate(() => Store.state.outcomes.O6.completed.includes("kinesthetic")));
   await answerQuiz(p, "إغلاق الملف بعد الانتهاء من التعامل معه");
   await p.waitForSelector("#nextSt"); await p.click("#nextSt");
-  await p.waitForSelector(".map");
+  await p.waitForSelector(".stations");
 
-  // ===== التحدي (11)(12)
+  // ===== التحدي (11)(12): اختياري، مبسّط بالسحب، والنسخة المتقدمة متاحة
+  check("التحدي اختياري: القياس البعدي متاح دون أي محاولة", await p.isVisible("#toPost2") && await p.isEnabled("[data-final]"));
   await p.click("[data-final]");
+  await p.waitForSelector("#runSimple");
+  const fillSlots = async map => {
+    await p.click("#clearSimple");
+    for (const [slot, tok] of map) { await p.click(`#tokens [data-t="${tok}"]`); await p.click(`#codeboard .slot[data-s="${slot}"]`); }
+  };
+  await p.click("#runSimple");
+  await p.waitForFunction(() => Store.state.challenge.attempts.length === 1);
+  check("12a الفراغات الفارغة لا تجتاز وتعطي رسالة", await p.evaluate(() => !Store.state.challenge.passed && Store.state.challenge.attempts[0].type === "simple") && (await p.textContent("#sReport")).length > 10);
+  // التعبئة بالنقر (بديل السحب) مع الوضع "w" بدل "a"
+  await fillSlots([["B1", 0], ["B2", 3], ["B3", 5], ["B4", 1], ["B5", 6], ["B6", 9]]);
+  await p.click("#runSimple");
+  await p.waitForFunction(() => Store.state.challenge.attempts.length === 2);
+  check("12b اختيار الوضع w بدل a يُكتشف (حذف الدرجات)", await p.evaluate(() => { const a = Store.state.challenge.attempts[1]; return !a.passed && !a.crit.c2 && a.crit.c1 && a.crit.c4; }) && !(await p.textContent("#sFile")).includes("85"), await p.textContent("#sFile"));
+  // سحب حقيقي بالمؤشر لبطاقة "a" إلى الفراغ الرابع
+  await fillSlots([["B1", 0], ["B2", 3], ["B3", 5], ["B5", 6], ["B6", 9]]);
+  await p.locator('#tokens [data-t="2"]').dragTo(p.locator('#codeboard .slot[data-s="B4"]'));
+  check("السحب بالمؤشر يضع البطاقة في الفراغ", await p.evaluate(() => Store.state.challenge.fill.B4 === '"a"'));
+  await p.click("#runSimple");
+  await p.waitForFunction(() => Store.state.challenge.attempts.length === 3);
+  const fileAfter = await p.textContent("#sFile");
+  check("11 اجتياز التحدي المبسّط: قراءة ثم إلحاق 95 ثم إغلاق", await p.evaluate(() => Store.state.challenge.passed && Store.state.challenge.attempts[2].score === 4) && fileAfter.includes("85") && fileAfter.trim().endsWith("95"), fileAfter.replace(/\n/g, " "));
+  await p.screenshot({ path: SHOTS + "/06-challenge.png", fullPage: true });
+  // النسخة المتقدمة الاختيارية (بايثون حقيقي)
+  await p.click("#advBox summary");
   await p.waitForSelector("#runBtn:not([disabled])", { timeout: 120000 });
-  await p.click("#runBtn");
-  await p.waitForFunction(() => Store.state.challenge.attempts.length === 1, null, { timeout: 30000 });
-  check("12a الكود الأولي بفراغات لا يجتاز ويعطي رسالة تعليمية", (await p.textContent("#console")).includes("فراغات") && !(await p.evaluate(() => Store.state.challenge.passed)));
-  const bad = (await p.inputValue("#editor")).replace('open("grades.txt", ___)', 'open("grades.txt", "r")').replace("___(grade)", "int(grade)").replace('gr = open("grades.txt", ___)', 'gr = open("grades.txt", "w")').replace(/\n___\n/, "\ngr.close()\n");
+  const starter = await p.inputValue("#editor");
+  const bad = starter.replace('open("grades.txt", ___)', 'open("grades.txt", "r")').replace("___(grade)", "int(grade)").replace('gr = open("grades.txt", ___)', 'gr = open("grades.txt", "w")').replace(/\n___\n/, "\ngr.close()\n");
   await p.fill("#editor", bad); await p.click("#runBtn");
-  await p.waitForFunction(() => Store.state.challenge.attempts.length === 2, null, { timeout: 30000 });
-  check("12b فتح الملف بـ w يُكتشف (حذف الدرجات)", await p.evaluate(() => { const a = Store.state.challenge.attempts[1]; return !a.passed && !a.crit.c1 && a.crit.c3; }), await p.textContent("#report"));
+  await p.waitForFunction(() => Store.state.challenge.attempts.length === 4, null, { timeout: 30000 });
+  check("12c المتقدم: فتح الملف بـ w يُكتشف", await p.evaluate(() => { const a = Store.state.challenge.attempts[3]; return a.type === "advanced" && !a.passed && !a.crit.c1 && a.crit.c3; }), await p.textContent("#report"));
   const loop = bad.replace("    grade = gr.readline()\n", "");
   await p.fill("#editor", loop); await p.click("#runBtn");
-  await p.waitForFunction(() => Store.state.challenge.attempts.length === 3, null, { timeout: 30000 });
-  check("12c حلقة لا تنتهي تُوقف وتعطي رسالة", (await p.textContent("#console")).includes("بلا نهاية"));
+  await p.waitForFunction(() => Store.state.challenge.attempts.length === 5, null, { timeout: 30000 });
+  check("12d المتقدم: حلقة لا تنتهي تُوقف وتعطي رسالة", (await p.textContent("#console")).includes("بلا نهاية"));
   await p.waitForSelector("#runBtn:not([disabled])", { timeout: 120000 });
-  const good = bad.replace('gr = open("grades.txt", "w")', 'gr = open("grades.txt", "a")');
-  await p.fill("#editor", good); await p.click("#runBtn");
-  await p.waitForFunction(() => Store.state.challenge.attempts.length === 4, null, { timeout: 60000 });
-  check("11 اجتياز التحدي بالمعايير الأربعة (453 و90.6 محققة فعلياً)", await p.evaluate(() => Store.state.challenge.passed && Store.state.challenge.attempts[3].score === 4), await p.textContent("#fileAfter"));
-  await p.screenshot({ path: SHOTS + "/06-challenge.png", fullPage: true });
-  // وضع البطاقات مع بطاقة مضللة
-  await p.click('[data-mode=blocks]');
+  await p.fill("#editor", bad.replace('gr = open("grades.txt", "w")', 'gr = open("grades.txt", "a")')); await p.click("#runBtn");
+  await p.waitForFunction(() => Store.state.challenge.attempts.length === 6, null, { timeout: 60000 });
+  check("المتقدم: الاجتياز بالمعايير الأربعة (453 و90.6 فعلياً)", await p.evaluate(() => Store.state.challenge.attempts[5].score === 4 && Store.state.challenge.attempts[5].passed));
+  await p.click("[data-mode=blocks]");
   for (const id of ["b1", "b2", "b3", "d2", "b5", "b6", "b7", "b8", "b9", "b10", "b11", "b12"]) await p.click(`#pool [data-b=${id}]`);
   await p.click("#runBlocks");
-  await p.waitForFunction(() => Store.state.challenge.attempts.length === 5, null, { timeout: 30000 });
-  check("وضع البطاقات: البطاقة المضللة (جمع نص) تُكتشف", (await p.textContent("#console")).includes("int()"));
+  await p.waitForFunction(() => Store.state.challenge.attempts.length === 7, null, { timeout: 30000 });
+  check("وضع البطاقات المتقدم: البطاقة المضللة (جمع نص) تُكتشف", (await p.textContent("#console")).includes("int()"));
   await p.click("#toPost");
 
   // ===== البعدي (13) + الرضا (15) + التقرير والشهادة (14)
@@ -200,12 +220,12 @@ async function speedMedia(p, sel) { await p.waitForSelector(sel); await p.evalua
   await q.click('[data-q=pq1][data-v=readwrite]'); await q.click('[data-q=pq2][data-v=readwrite]');
   await q.click("#okPref"); await q.waitForSelector("#tSubmit");
   await q.click('[data-q="0"][data-i="1"]'); await q.click('[data-q="1"][data-i="1"]'); await q.click("#tSubmit");
-  await q.waitForSelector(".map");
+  await q.waitForSelector(".stations");
   const pend = await q.evaluate(() => Store.outboxSize());
   check("16a دون اتصال: السجلات محفوظة مؤقتاً مع رسالة واضحة", pend > 0 && (await q.getAttribute("#syncChip", "title")).includes("لا يوجد اتصال"), "معلّق=" + pend + " " + await q.getAttribute("#syncChip", "title") + " onLine=" + await q.evaluate(() => navigator.onLine));
   await q.reload(); await q.waitForSelector("#contBtn");
-  check("16b بعد إعادة التحميل تظهر آخر مرحلة ويمكن المتابعة", (await q.textContent(".notice")).includes("خريطة الرحلة"));
-  await q.click("#contBtn"); await q.waitForSelector(".map");
+  check("16b بعد إعادة التحميل تظهر آخر مرحلة ويمكن المتابعة", (await q.textContent(".reg")).includes("خريطة الرحلة"));
+  await q.click("#contBtn"); await q.waitForSelector(".stations");
   await B2.ctx.setOffline(false);
   await q.evaluate(() => window.dispatchEvent(new Event("online")));
   await q.waitForFunction(() => Store.outboxSize() === 0, null, { timeout: 15000 });
@@ -251,15 +271,45 @@ async function speedMedia(p, sel) { await p.waitForSelector(sel); await p.evalua
   await t.screenshot({ path: SHOTS + "/09-teacher-demo.png", fullPage: true });
   await B4.ctx.close();
 
-  /* ================= السيناريو 5: الجوال ================= */
-  const B5 = await newPage(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const m = B5.p;
-  await m.goto(BASE + "/index.html"); await m.waitForTimeout(500);
-  const overflow = await m.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
-  check("العرض على الجوال دون تمرير أفقي", !overflow);
-  await m.screenshot({ path: SHOTS + "/10-mobile.png" });
-  await B5.ctx.close();
+  /* ================= السيناريو 5: الأحجام (جوال، لوحي، حاسوب) ================= */
+  const sizes = [[320, 640], [375, 812], [430, 932], [768, 1024], [1024, 768], [1280, 900], [1440, 900]];
+  const sizeIssues = [];
+  let m;
+  for (const [w, h] of sizes) {
+    const Bx = await newPage(browser, w < 900 ? { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } : { viewport: { width: w, height: h } }); m = Bx.p;
+    await m.goto(BASE + "/index.html"); await m.waitForTimeout(400);
+    await m.fill("#nm", "اختبار الأحجام"); await m.selectOption("#cls", "ثالث 4"); await m.click("#regForm button[type=submit]");
+    await m.waitForSelector("[data-q]");
+    await m.evaluate(() => { const s = Store.state; s.prefs = { preference: "visual" }; s.primaryPath = "visual"; s.pre = { submittedAt: 1, score: 1, pct: 50 }; s.stage = "station"; s.currentStation = "O5"; Store.persist(); });
+    for (const [name, prep] of [["station", null], ["challenge", () => { const s = Store.state; for (const o of CONTENT.OUTCOMES) { s.outcomes[o.id].first = { finished: true, correct: true, attempts: 1 }; s.outcomes[o.id].status = "mastered_independent"; } s.stage = "challenge"; Store.persist(); }], ["map", () => { Store.state.stage = "map"; Store.persist(); }]]) {
+      if (prep) await m.evaluate(prep);
+      await m.goto(BASE + "/index.html"); await m.waitForSelector("#contBtn"); await m.click("#contBtn"); await m.waitForTimeout(500);
+      const r = await m.evaluate(() => {
+        const ov = document.documentElement.scrollWidth > innerWidth + 1;
+        const dock = document.getElementById("byteDock"), fab = document.getElementById("byteFab"), main = document.getElementById("app");
+        const wide = innerWidth >= 1100, dr = dock.getBoundingClientRect(), mr = main.getBoundingClientRect(), fr = fab.getBoundingClientRect();
+        const dockOk = wide ? (dr.right <= mr.left + 1 || dr.left >= mr.right - 1) && getComputedStyle(fab).display === "none"
+                            : getComputedStyle(fab).display !== "none" && fr.right <= innerWidth && fr.bottom <= innerHeight && fr.width >= 44;
+        const small = [...document.querySelectorAll("#app button:not([disabled]), #app .btn")].filter(b => { const q = b.getBoundingClientRect(); return q.width && q.height < 40; }).length;
+        return { ov, dockOk, small };
+      });
+      if (r.ov || !r.dockOk || r.small) sizeIssues.push(`${w}px ${name}: ${JSON.stringify(r)}`);
+      await m.screenshot({ path: `${SHOTS}/size-${w}-${name}.png` });
+    }
+    if (w < 1100) {
+      await m.click("#byteFab"); await m.waitForTimeout(500);
+      const open = await m.evaluate(() => { const d = document.getElementById("byteDock"); const r = d.getBoundingClientRect(); return d.classList.contains("open") && r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; });
+      await m.click("#byteClose"); await m.waitForTimeout(500);
+      const closed = await m.evaluate(() => !document.getElementById("byteDock").classList.contains("open"));
+      if (!open || !closed) sizeIssues.push(`${w}px: نافذة بايت لا تُفتح/تُغلق داخل الشاشة`);
+      if (w <= 760) { await m.click("#menuBtn"); const vis = await m.isVisible("#menuPop [data-m=card]"); await m.keyboard.press("Escape"); if (!vis) sizeIssues.push(`${w}px: القائمة لا تظهر`); }
+    }
+    m.errs.forEach(e => sizeIssues.push(`${w}px JS: ${e}`));
+    await Bx.ctx.close();
+  }
+  check("الأحجام 320–1440: لا تمرير أفقي، بايت لا يغطي المحتوى، أزرار ≥ 40px، القائمة ونافذة بايت تعملان", sizeIssues.length === 0, sizeIssues.slice(0, 6).join(" | "));
 
-  const allErrs = [p, q, r3, t, m].flatMap(x => x.errs || []);
+  const allErrs = [p, q, r3, t].flatMap(x => x.errs || []);
   check("لا أخطاء JavaScript في الصفحات", allErrs.length === 0, allErrs.slice(0, 5).join(" | "));
   await browser.close();
   const failed = results.filter(r => !r.ok);

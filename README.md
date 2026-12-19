@@ -39,7 +39,7 @@
 
 ```bash
 node tests/mock-gas.js 8787 &     # يشغّل backend/Code.gs نفسه مع محاكاة لخدمات Google
-node tests/e2e.js                 # 50 فحصاً في متصفح Chrome حقيقي
+node tests/e2e.js                 # 54 فحصاً في متصفح Chrome حقيقي (منها 7 أحجام شاشات من 320 إلى 1440)
 ```
 
 ## المكتبات المضمّنة

@@ -104,32 +104,17 @@ window.Challenge = (function () {
   }
 
   /* ---------- الواجهة ---------- */
-  function render(root, ctx) {
+  function renderAdvanced(root, ctx) {
     startWorker();
     const st = ctx.state.challenge;
     const draft = st.draft || CH.starter;
     root.innerHTML = `
-      <div class="card">
-        <span class="kicker">التحدي التطبيقي النهائي</span>
-        <h2>🏆 أنقذي ملف درجات الطالبات!</h2>
-        <div class="grid2">
-          <div>
-            <p>لديك ملف <code>grades.txt</code> يحتوي على الدرجات:</p>
-            <div class="filebox" style="min-height:0">85\n90\n93\n87\n98</div>
-            <ol class="small">
-              <li>افتحي الملف بالطريقة الصحيحة.</li><li>اقرئي البيانات.</li><li>حوّلي الدرجات النصية إلى أعداد صحيحة.</li>
-              <li>احسبي المجموع.</li><li>احسبي المتوسط.</li><li>ألحقي النتائج بالملف (أو بملف نتائج) بالطريقة المناسبة.</li><li>أغلقي الملف.</li>
-            </ol>
-          </div>
-          <div>
-            <h3>معايير الاجتياز (Rubric)</h3>
-            <div class="rubric" id="rubric">${CH.rubric.map(c => `<div class="rub" data-c="${c.id}"><span class="s">؟</span><div><b>${c.t}</b><div class="small muted">${c.d}</div></div></div>`).join("")}</div>
-            <p class="small muted">الاجتياز يتطلب تحقق المعايير الأربعة. يمكنك إعادة المحاولة بلا حد.</p>
-          </div>
-        </div>
+      <div class="adv-intro">
+        <p>اكتبي برنامجاً كاملاً يقرأ <code>grades.txt</code> ويحوّل الدرجات إلى أعداد ويحسب المجموع والمتوسط، ثم يلحق النتائج بالملف ويغلقه. يُشغَّل الكود ببايثون حقيقي داخل المتصفح.</p>
+        <div class="rubric" id="rubric">${CH.rubricAdv.map(c => `<div class="rub" data-c="${c.id}"><span class="s" aria-hidden="true">؟</span><div><b>${c.t}</b><div class="small muted">${c.d}</div></div></div>`).join("")}</div>
       </div>
-      <div class="card">
-        <div class="tabs" role="tablist"><button class="tab on" data-mode="code">✍️ محرر الكود</button><button class="tab" data-mode="blocks">🧩 وضع البطاقات (ترتيب الأسطر)</button></div>
+      <div>
+        <div class="tabs" role="tablist"><button class="tab on" data-mode="code">محرر الكود</button><button class="tab" data-mode="blocks">🧩 وضع البطاقات (ترتيب الأسطر)</button></div>
         <div id="pyStatus" class="notice small">⏳ جارٍ تجهيز بيئة بايثون داخل المتصفح (مرة واحدة فقط)…</div>
         <div id="modeCode">
           <textarea class="editor" id="editor" spellcheck="false" aria-label="محرر كود بايثون">${draft.replace(/</g, "&lt;")}</textarea>
@@ -144,8 +129,7 @@ window.Challenge = (function () {
         <div class="console" id="console">بانتظار التشغيل…</div>
         <div class="grid2" style="margin-top:10px"><div><div class="lbl">grades.txt بعد التشغيل</div><div class="filebox" id="fileAfter"></div></div><div id="report"></div></div>
       </div>
-      <div class="card soft row between noprint"><span id="chNext" class="small muted">بعد محاولة واحدة على الأقل يمكنك الانتقال إلى القياس البعدي، ويبقى التحدي متاحاً لإعادة المحاولة.</span>
-        <button class="btn sage" id="toPost" ${st.attempts.length ? "" : "disabled"}>الانتقال إلى القياس البعدي ←</button></div>`;
+`;
 
     const $ = s => root.querySelector(s);
     const ed = $("#editor");
@@ -160,7 +144,6 @@ window.Challenge = (function () {
       $("#modeBlocks").classList.toggle("hidden", t.dataset.mode !== "blocks");
       if (t.dataset.mode === "blocks") ctx.say("في وضع البطاقات تبنين البرنامج بترتيب الأسطر. فكّري: ماذا نفعل أولاً بالملف؟ وانتبهي للبطاقات المضللة!", "hint");
     });
-    $("#toPost").onclick = ctx.onDone;
 
     // البطاقات
     let prog = [];
@@ -175,8 +158,8 @@ window.Challenge = (function () {
     $("#clearBlocks").onclick = () => { prog = []; drawBlocks(); };
 
     whenReady().then(ok => {
-      if (ok) { $("#pyStatus").innerHTML = "✅ بيئة بايثون جاهزة. الكود يُشغَّل فعلياً داخل متصفحك."; $("#runBtn").disabled = false; $("#runBlocks").disabled = false; }
-      else { $("#pyStatus").innerHTML = "⚠️ تعذّر تشغيل بايثون على هذا الجهاز. استخدمي «وضع البطاقات»، وسيُتحقق من ترتيب الأسطر مباشرة."; $("#runBlocks").disabled = false; }
+      if (ok) { $("#pyStatus").innerHTML = "بيئة بايثون جاهزة. الكود يُشغَّل فعلياً داخل متصفحك."; $("#runBtn").disabled = false; $("#runBlocks").disabled = false; }
+      else { $("#pyStatus").innerHTML = "تعذّر تشغيل بايثون على هذا الجهاز. استخدمي «وضع البطاقات»، وسيُتحقق من ترتيب الأسطر مباشرة."; $("#runBlocks").disabled = false; }
     });
 
     async function attempt(code, mode) {
@@ -192,24 +175,205 @@ window.Challenge = (function () {
         ({ r, ev } = offlineBlocks(prog));
       }
       const errText = teachError(r.error, code);
-      $("#console").innerHTML = (r.stdout ? r.stdout.replace(/</g, "&lt;") : "") + (errText ? `<span class="e">\n⚠ ${errText}</span>` : "") || "(لا توجد مخرجات)";
+      $("#console").innerHTML = (r.stdout ? r.stdout.replace(/</g, "&lt;") : "") + (errText ? `<span class="e">\n${errText}</span>` : "") || "(لا توجد مخرجات)";
       $("#fileAfter").textContent = r.files && r.files["grades.txt"] !== undefined ? r.files["grades.txt"] : "(الملف غير موجود)";
-      CH.rubric.forEach(c => { const el = root.querySelector(`.rub[data-c="${c.id}"]`); el.classList.toggle("ok", ev.crit[c.id]); el.classList.toggle("no", !ev.crit[c.id]); el.querySelector(".s").textContent = ev.crit[c.id] ? "✓" : "✗"; });
-      $("#report").innerHTML = `<div class="${ev.passed ? "fb-ok" : "fb-bad"}"><b>النتيجة: ${ev.score} من 4 معايير</b>${ev.passed ? "<br>🎉 اجتزتِ التحدي!" : ""}${ev.notes.length ? "<ul class='small'>" + ev.notes.map(n => `<li>${n}</li>`).join("") + "</ul>" : ""}</div>`;
-      const att = { n: st.attempts.length + 1, mode, crit: ev.crit, score: ev.score, passed: ev.passed, sum: ev.sum, avg: ev.avg, error: r.error ? r.error.type : "", seconds: Math.round((Date.now() - t0) / 1000), at: new Date().toISOString(), code: code.slice(0, 3000) };
+      CH.rubricAdv.forEach(c => { const el = root.querySelector(`.rub[data-c="${c.id}"]`); el.classList.toggle("ok", ev.crit[c.id]); el.classList.toggle("no", !ev.crit[c.id]); el.querySelector(".s").textContent = ev.crit[c.id] ? "✓" : "✗"; });
+      $("#report").innerHTML = `<div class="${ev.passed ? "fb ok" : "fb bad"}"><b>النتيجة: ${ev.score} من 4 معايير</b>${ev.passed ? "<br>🎉 اجتزتِ التحدي!" : ""}${ev.notes.length ? "<ul class='small'>" + ev.notes.map(n => `<li>${n}</li>`).join("") + "</ul>" : ""}</div>`;
+      const att = { n: st.attempts.length + 1, type: "advanced", mode, crit: ev.crit, score: ev.score, passed: ev.passed, sum: ev.sum, avg: ev.avg, error: r.error ? r.error.type : "", seconds: Math.round((Date.now() - t0) / 1000), at: new Date().toISOString(), code: code.slice(0, 3000) };
       st.attempts.push(att);
       if (!st.best || ev.score > st.best.score) st.best = att;
       ctx.onAttempt(att, ev, errText);
-      $("#toPost").disabled = false;
       btns.forEach(b => b.disabled = false);
       if (!wReady && !wFailed) { $("#runBtn").disabled = true; $("#pyStatus").innerHTML = "⏳ جارٍ إعادة تجهيز بايثون بعد إيقاف الحلقة…"; }
     }
-    window.addEventListener("py-ready", () => { const b = root.querySelector("#runBtn"); if (b) { b.disabled = false; $("#pyStatus").innerHTML = "✅ بيئة بايثون جاهزة. الكود يُشغَّل فعلياً داخل متصفحك."; } });
+    window.addEventListener("py-ready", () => { const b = root.querySelector("#runBtn"); if (b) { b.disabled = false; $("#pyStatus").innerHTML = "بيئة بايثون جاهزة. الكود يُشغَّل فعلياً داخل متصفحك."; } });
     $("#runBtn").onclick = () => attempt(ed.value, "code");
     $("#runBlocks").onclick = () => {
       if (!prog.length) { ctx.say("ابني البرنامج أولاً بالنقر على البطاقات بالترتيب.", "hint"); return; }
       attempt(prog.map(id => CH.blocks.find(b => b.id === id).code).join("\n") + "\n", "blocks");
     };
+  }
+
+
+  /* =========================================================
+     التحدي المبسّط: سحب الإجابات إلى الكود (دون كتابة)
+     يُحاكى تنفيذ البرنامج بدقة لدلالات بايثون في هذه الأسطر،
+     فالنتيجة محسوبة من اختيارات الطالبة وليست مقارنة شكلية.
+     ========================================================= */
+  function simulate(fill) {
+    const SM = CH.simple, orig = GRADES_TXT;
+    let file = orig, out = [], err = null, closed1 = false, closed2 = false, okRead = false, appended = false, valueOk = false;
+    const tok = k => fill[k] || null;
+    const fail = (line, msg) => { if (!err) err = { line, msg }; };
+    // السطر 1: open للقراءة
+    const m1 = tok("B1");
+    if (!m1) fail(1, "الفراغ الأول فارغ: ضعي وضع الفتح.");
+    else if (!/^"(r|w|a)"$/.test(m1)) fail(1, `${m1} ليس وضعاً لفتح الملف. الوضع حرف بين علامتي تنصيص.`);
+    let readable = m1 === '"r"';
+    if (m1 === '"w"') file = "";              // w يمسح الملف فور فتحه
+    // السطر 2: القراءة
+    let data;
+    const r = tok("B2");
+    if (!err) {
+      if (!r) fail(2, "الفراغ الثاني فارغ: ضعي دالة القراءة.");
+      else if (!readable) fail(2, `لا يمكن القراءة: الملف مفتوح بالوضع ${m1}. للقراءة نستخدم "r".`);
+      else if (r === "read()") { data = file; okRead = true; }
+      else if (r === "readline()") { data = file.split("\n")[0] + "\n"; okRead = false; }
+      else if (r === "close()") { data = "None"; closed1 = true; }
+      else fail(2, `${r} ليست دالة قراءة.`);
+    }
+    if (!err) out.push(String(data).replace(/\n$/, ""));
+    // السطر 4: الإغلاق
+    const c1 = tok("B3");
+    if (!err) {
+      if (c1 === "close()") closed1 = true;
+      else if (!c1) fail(4, "الفراغ الثالث فارغ: أغلقي الملف بعد القراءة.");
+      else if (c1 === "read()" || c1 === "readline()") { /* قراءة إضافية دون إغلاق */ }
+      else fail(4, `${c1} ليست دالة في الملفات. لإغلاق الملف نستخدم close().`);
+    }
+    // السطر 5: الفتح للإلحاق
+    const m2 = tok("B4");
+    let mode2 = null;
+    if (!err) {
+      if (!m2) fail(5, "الفراغ الرابع فارغ: ضعي وضع الفتح الثاني.");
+      else if (!/^"(r|w|a)"$/.test(m2)) fail(5, `${m2} ليس وضعاً لفتح الملف.`);
+      else { mode2 = m2.replace(/"/g, ""); if (mode2 === "w") file = ""; }
+    }
+    // السطر 6: الكتابة
+    const v = tok("B5");
+    if (!err) {
+      if (!v) fail(6, "الفراغ الخامس فارغ: ضعي القيمة المطلوب كتابتها.");
+      else if (mode2 === "r") fail(6, 'لا يمكن الكتابة: الملف مفتوح بالوضع "r" للقراءة فقط.');
+      else if (v === "95") fail(6, "الدالة write() تكتب نصوصاً فقط. ضعي الرقم بين علامتي تنصيص مع \\n: \"95\\n\".");
+      else if (v === '"95\\n"') { file += "95\n"; valueOk = true; appended = mode2 === "a"; }
+      else fail(6, `${v} ليست قيمة مناسبة للكتابة.`);
+    }
+    // السطر 7: الإغلاق
+    const c2 = tok("B6");
+    if (!err) {
+      if (c2 === "close()") closed2 = true;
+      else if (!c2) fail(7, "الفراغ الأخير فارغ: أغلقي الملف لحفظ التغيير.");
+      else fail(7, `${c2} لا تغلق الملف. التغيير قد لا يُحفظ دون close().`);
+    }
+    const kept = file.startsWith(orig);
+    const crit = {
+      c1: m1 === '"r"' && okRead,
+      c2: mode2 === "a" && kept,
+      c3: valueOk && kept && file === orig + "95\n",
+      c4: closed1 && closed2 && c1 === "close()" && c2 === "close()"
+    };
+    // إذا لم يُغلق الملف فلا نعرض التغيير على أنه محفوظ
+    const shown = crit.c4 || !valueOk ? file : orig;
+    const notes = [];
+    if (!crit.c1) notes.push(m1 !== '"r"' ? 'للقراءة نفتح الملف بالوضع "r".' : r === "readline()" ? "readline() تقرأ سطراً واحداً فقط؛ لقراءة الدرجات كلها نستخدم read()." : "اختاري دالة تقرأ محتوى الملف كله.");
+    if (!crit.c2) notes.push(mode2 === "w" || m1 === '"w"' ? 'الوضع "w" حذف الدرجات السابقة! للإضافة دون حذف نستخدم "a".' : 'لإضافة درجة دون حذف السابق نستخدم الوضع "a".');
+    if (!crit.c3 && !err) notes.push('اكتبي "95\\n" نصاً مع رمز السطر الجديد.');
+    if (!crit.c4) notes.push("أغلقي الملف بالدالة close() بعد القراءة وبعد الكتابة.");
+    const score = Object.values(crit).filter(Boolean).length;
+    return { crit, score, passed: score === 4, notes, err, stdout: out.join("\n"), file: shown, kept };
+  }
+
+  function render(root, ctx) {
+    const SM = CH.simple, st = ctx.state.challenge;
+    const fill = Object.assign({}, st.fill || {});
+    root.innerHTML = `
+      <section class="panel scene-panel">
+        <div class="row between wrap-gap"><h2 class="h-ic">${Icons.icon("challenge", 44)} أنقذي ملف درجات الطالبات!</h2><span class="tag">اختياري</span></div>
+        <p>في الملف <code>grades.txt</code> خمس درجات. المطلوب: <b>اقرئي الملف، ثم أضيفي الدرجة 95 في نهايته دون حذف الدرجات، ثم أغلقيه.</b> اسحبي البطاقات إلى الفراغات في الكود، أو انقري البطاقة ثم انقري الفراغ.</p>
+        <div class="ch-grid">
+          <div>
+            <div class="lbl">grades.txt قبل التشغيل</div>
+            <div class="filebox" dir="ltr">85\n90\n93\n87\n98</div>
+            <div class="lbl" style="margin-top:14px">البطاقات</div>
+            <div class="tokens" id="tokens" role="list"></div>
+          </div>
+          <div>
+            <div class="lbl">البرنامج</div>
+            <div class="codeboard" id="codeboard" dir="ltr"></div>
+            <div class="row" style="margin-top:12px"><button class="btn primary" id="runSimple">${Icons.icon("python", 22)} تشغيل والتحقق</button><button class="btn ghost sm" id="clearSimple">إفراغ الفراغات</button></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="simpleResult" hidden>
+        <div class="ch-grid">
+          <div><div class="lbl">شاشة التنفيذ</div><div class="console" id="sConsole" dir="ltr"></div>
+            <div class="lbl" style="margin-top:12px">grades.txt بعد التشغيل</div><div class="filebox" id="sFile" dir="ltr"></div></div>
+          <div><div class="lbl">معايير الاجتياز</div><div class="rubric" id="sRubric">${CH.rubric.map(c => `<div class="rub" data-c="${c.id}"><span class="s" aria-hidden="true"></span><div><b>${c.t}</b><div class="small muted">${c.d}</div></div><span class="sr-only rs"></span></div>`).join("")}</div><div id="sReport" aria-live="polite"></div></div>
+        </div>
+      </section>
+      <details class="panel adv" id="advBox"><summary>${Icons.icon("code", 26)} تحدٍّ إضافي للمتميزات: اكتبي برنامج الدرجات كاملاً (اختياري)</summary><div id="advHost"></div></details>
+      <div class="panel row between noprint"><span class="small muted">التحدي اختياري، ولا يمنع الانتقال إلى القياس البعدي.</span>
+        <button class="btn secondary" id="toPost">${st.attempts.length ? "الانتقال إلى القياس البعدي" : "تخطي التحدي والانتقال إلى القياس البعدي"} ${Icons.icon("arrow", 22)}</button></div>`;
+    const $ = s => root.querySelector(s);
+    let picked = null;
+    const tokenEls = () => root.querySelectorAll(".token");
+    const used = () => Object.values(fill);
+    function drawTokens() {
+      const counts = {}; used().forEach(t => counts[t] = (counts[t] || 0) + 1);
+      $("#tokens").innerHTML = SM.tokens.map((t, i) => {
+        const seen = SM.tokens.slice(0, i).filter(x => x === t).length;
+        const isUsed = (counts[t] || 0) > seen;
+        return `<button type="button" class="token ${isUsed ? "used" : ""} ${picked === i ? "picked" : ""}" data-t="${i}" ${isUsed ? "disabled" : ""} role="listitem" aria-pressed="${picked === i}">${t.replace(/</g, "&lt;")}</button>`;
+      }).join("");
+      tokenEls().forEach(b => {
+        b.addEventListener("pointerdown", e => startDrag(e, +b.dataset.t, b));
+        b.addEventListener("click", () => { picked = picked === +b.dataset.t ? null : +b.dataset.t; drawTokens(); if (picked !== null) ctx.say("انقري الآن الفراغ الذي تضعين فيه هذه البطاقة.", "hint"); });
+      });
+    }
+    function drawCode() {
+      $("#codeboard").innerHTML = SM.lines.map((l, i) => `<div class="cline"><span class="ln">${i + 1}</span><span class="cc">${l.pre.replace(/</g, "&lt;")}${l.slot ? `<button type="button" class="slot ${fill[l.slot] ? "filled" : ""}" data-s="${l.slot}" aria-label="فراغ ${l.slot.slice(1)}: ${l.note}${fill[l.slot] ? "، فيه " + fill[l.slot] : ""}">${fill[l.slot] ? fill[l.slot].replace(/</g, "&lt;") : "&nbsp;?&nbsp;"}</button>${l.post}` : ""}</span><span class="cnote" dir="rtl"># ${l.note}</span></div>`).join("");
+      root.querySelectorAll(".slot").forEach(b => b.onclick = () => {
+        if (picked !== null) { place(b.dataset.s, SM.tokens[picked]); picked = null; }
+        else if (fill[b.dataset.s]) { delete fill[b.dataset.s]; sync(); }
+      });
+    }
+    function place(slot, t) { fill[slot] = t; sync(); }
+    function sync() { st.fill = Object.assign({}, fill); ctx.persist(); drawTokens(); drawCode(); }
+    /* سحب بالمؤشر يعمل باللمس والفأرة */
+    function startDrag(e, idx, el) {
+      if (el.disabled) return;
+      const sx = e.clientX, sy = e.clientY; let ghost = null, moved = false;
+      const move = ev => {
+        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        if (!moved) { moved = true; ghost = el.cloneNode(true); ghost.classList.add("ghost"); document.body.appendChild(ghost); el.classList.add("dragging"); }
+        ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px";
+        root.querySelectorAll(".slot").forEach(s => s.classList.remove("over"));
+        const over = document.elementFromPoint(ev.clientX, ev.clientY);
+        const sl = over && over.closest && over.closest(".slot"); if (sl) sl.classList.add("over");
+        ev.preventDefault();
+      };
+      const up = ev => {
+        window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
+        if (!moved) return;
+        ghost.remove(); el.classList.remove("dragging");
+        const over = document.elementFromPoint(ev.clientX, ev.clientY);
+        const sl = over && over.closest && over.closest(".slot");
+        if (sl) { place(sl.dataset.s, SM.tokens[idx]); }
+        // نمنع النقرة التي تلي السحب
+        el.addEventListener("click", ce => ce.stopImmediatePropagation(), { once: true, capture: true });
+      };
+      window.addEventListener("pointermove", move, { passive: false }); window.addEventListener("pointerup", up);
+    }
+    drawTokens(); drawCode();
+    $("#clearSimple").onclick = () => { Object.keys(fill).forEach(k => delete fill[k]); picked = null; sync(); };
+    $("#toPost").onclick = ctx.onDone;
+    $("#runSimple").onclick = () => {
+      const t0 = Date.now();
+      const ev = simulate(fill);
+      $("#simpleResult").hidden = false;
+      $("#sConsole").innerHTML = (ev.stdout ? ev.stdout.replace(/</g, "&lt;") : "") + (ev.err ? `<span class="e">\nخطأ في السطر ${ev.err.line}: ${ev.err.msg}</span>` : "") || "(لا توجد مخرجات)";
+      $("#sFile").textContent = ev.file;
+      CH.rubric.forEach(c => { const el = root.querySelector(`#sRubric .rub[data-c="${c.id}"]`); el.classList.toggle("ok", ev.crit[c.id]); el.classList.toggle("no", !ev.crit[c.id]); el.querySelector(".s").innerHTML = Icons.icon(ev.crit[c.id] ? "check" : "cross", 26); el.querySelector(".rs").textContent = ev.crit[c.id] ? "متحقق" : "غير متحقق"; });
+      $("#sReport").innerHTML = `<div class="fb ${ev.passed ? "ok" : "bad"}"><b>النتيجة: ${ev.score} من 4 معايير</b>${ev.passed ? " · اجتزتِ التحدي!" : ""}${ev.notes.length ? "<ul class='small'>" + ev.notes.map(n => `<li>${n}</li>`).join("") + "</ul>" : ""}</div>`;
+      const att = { n: st.attempts.length + 1, type: "simple", mode: "drag", crit: ev.crit, score: ev.score, passed: ev.passed, sum: "", avg: "", error: ev.err ? "line " + ev.err.line : "", seconds: Math.round((Date.now() - t0) / 1000), at: new Date().toISOString(), code: SM.lines.map(l => l.pre + (l.slot ? (fill[l.slot] || "___") + l.post : "")).join("\n") };
+      st.attempts.push(att);
+      if (!st.best || ev.score > st.best.score) st.best = att;
+      ctx.onAttempt(att, ev, ev.err ? `خطأ في السطر ${ev.err.line}: ${ev.err.msg}` : "");
+      $("#toPost").innerHTML = `الانتقال إلى القياس البعدي ${Icons.icon("arrow", 22)}`;
+      $("#simpleResult").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    let advDone = false;
+    $("#advBox").addEventListener("toggle", () => { if ($("#advBox").open && !advDone) { advDone = true; renderAdvanced($("#advHost"), ctx); } });
   }
 
   /* تحقق احتياطي لوضع البطاقات عند تعذر تشغيل بايثون: يقارن الترتيب بالبرنامج المرجعي */
@@ -229,5 +393,5 @@ window.Challenge = (function () {
     return { r: { stdout: exact ? "The sum of the grades is: 453\nThe average of the grades is: 90.6\n" : "", error: null, files: {} }, ev: { crit, score, passed: score === 4, notes, sum: exact ? 453 : "", avg: exact ? 90.6 : "" } };
   }
 
-  return { render, evaluate, teachError, startWorker };
+  return { render, renderAdvanced, simulate, evaluate, teachError, startWorker };
 })();

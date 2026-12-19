@@ -2,34 +2,51 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071033">
   <title>رحلة إنقاذ الذاكرة الضائعة | درس الملفات في بايثون</title>
   <meta name="description" content="تجربة تعلم تكيفية لدرس الملفات Files بلغة Python للصف الثالث المتوسط">
+  <link rel="preload" href="fonts/IBMPlexSansArabic-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💾</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' rx='14' fill='%23071033'/><rect x='16' y='14' width='32' height='36' rx='5' fill='%23eef3f8'/><rect x='22' y='22' width='20' height='4' rx='2' fill='%2322c7e6'/><rect x='22' y='30' width='14' height='4' rx='2' fill='%232f5fe0'/></svg>">
 </head>
-<body>
+<body data-scene="gate">
+  <div class="scene" aria-hidden="true"></div>
+  <a class="sr-only" href="#app">تخطي إلى المحتوى</a>
   <header class="topbar">
-    <div class="brand"><div class="logo">💾</div><div>رحلة إنقاذ الذاكرة الضائعة<small>درس الملفات Files · بايثون · ثالث متوسط</small></div></div>
+    <div class="brand"><span class="h-ic" id="brandIc"></span><div class="t">رحلة إنقاذ الذاكرة الضائعة<small>درس الملفات Files · بايثون · ثالث متوسط</small></div></div>
     <div class="spacer"></div>
-    <span class="chip hidden" id="whoChip"></span>
-    <span class="chip xp hidden" id="xpChip">⭐ <span id="xpVal">0</span> XP</span>
+    <span class="chip who hidden" id="whoChip"></span>
+    <span class="chip xp hidden" id="xpChip"><span id="xpIc"></span><span id="xpVal">0</span> XP</span>
     <span class="sync chip" id="syncChip">…</span>
-    <button class="iconbtn" id="mapBtn" title="خريطة الرحلة" aria-label="خريطة الرحلة" hidden>🗺️</button>
-    <button class="iconbtn" id="cardBtn" title="بطاقة الوكيل بايت" aria-label="بطاقة الوكيل بايت">🤖</button>
-    <button class="iconbtn" id="a11yBtn" title="تكبير الخط والتباين" aria-label="إعدادات الوصول">Aa</button>
+    <button class="iconbtn wide-only" id="mapBtn" title="خريطة الرحلة" aria-label="خريطة الرحلة" hidden></button>
+    <button class="iconbtn wide-only" id="cardBtn" title="بطاقة الوكيل بايت" aria-label="بطاقة الوكيل بايت"></button>
+    <button class="iconbtn wide-only" id="a11yBtn" title="تكبير الخط والتباين" aria-label="إعدادات الوصول: تكبير الخط ثم التباين العالي"></button>
+    <div class="menu-wrap">
+      <button class="iconbtn" id="menuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="menuPop"></button>
+      <div class="menu-pop hidden" id="menuPop" role="menu">
+        <button type="button" role="menuitem" data-m="map" id="mMap"></button>
+        <button type="button" role="menuitem" data-m="card"></button>
+        <button type="button" role="menuitem" data-m="a11y"></button>
+        <button type="button" role="menuitem" data-m="teacher"></button>
+      </div>
+    </div>
   </header>
 
-  <main id="app" tabindex="-1"></main>
-
-  <div id="byteDock" class="hidden"></div>
+  <div class="shell">
+    <main id="app" tabindex="-1"></main>
+    <aside id="byteDock" class="hidden" aria-label="المرافق بايت"></aside>
+  </div>
+  <button id="byteFab" class="hidden" type="button" aria-label="افتحي رسالة بايت" aria-expanded="false" aria-controls="byteDock"><span class="dot"></span></button>
 
   <footer class="foot">إعداد المعلمة: عالية اليامي · المتوسطة السابعة والستون بمكة المكرمة · <a href="teacher.html">لوحة المعلمة</a></footer>
 
   <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/content.js"></script>
   <script src="js/byte.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/visuals.js"></script>
   <script src="js/labs.js"></script>
   <script src="js/challenge.js"></script>
   <script src="js/app.js"></script>
